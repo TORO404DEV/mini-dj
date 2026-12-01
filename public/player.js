@@ -52,7 +52,7 @@ function cv(id) {
     onerror: e => { const im = e.currentTarget; if (im.dataset.mq) { im.remove(); return; } im.dataset.mq = '1'; im.classList.add('mq'); im.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; } });
 }
 
-export function createDjPlayer({ changed, onClose, standalone = false } = {}) {   // onClose: whoever opened it puts back what was in front
+export function createDjPlayer({ changed, onClose, standalone = false, desktop = false } = {}) {   // onClose: whoever opened it puts back what was in front
   if (!document.querySelector('link[data-djp]')) document.head.appendChild(h('link', { rel: 'stylesheet', href: new URL('./player.css', import.meta.url).href, 'data-djp': '1' }));
   const get = async p => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
   const post = async (p, b) => { try { const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DJ': '1' }, body: JSON.stringify(b) }); return await r.json(); } catch (e) { return { ok: false, error: 'El reproductor no contestó (¿está abierto su servidor?).' }; } };
@@ -68,6 +68,9 @@ export function createDjPlayer({ changed, onClose, standalone = false } = {}) { 
   const tst = h('div', { class: 'djp-toast', role: 'status', 'aria-live': 'polite' });
   const say = (text, bad) => { tst.textContent = text; tst.className = 'djp-toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { tst.className = 'djp-toast'; }, 2600); };
   if (standalone) root.classList.add('standalone');
+  if (desktop) root.classList.add('desktop');   // the desktop app: the player IS the window
+  /* the page closes (a tab, the browser): the music stops now, not minutes later */
+  if (standalone) addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/dj/bye'); } catch (e) {} });
   root.addEventListener('mousedown', e => { if (e.target === root && !standalone) api.close(); });
   root.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey)) e.stopPropagation(); });   // the host page's keys never hear what is typed here
 

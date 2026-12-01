@@ -1,6 +1,7 @@
 name: Release
 
-# Every v* tag builds the ready-to-run downloads (app + official Node.js runtime + launcher) and publishes them as a GitHub release.
+# Every v* tag builds the installers on real Windows, macOS and Linux machines, INSTALLS and OPENS each one (smoke test:
+# the window, the player and Brave's shields must be there), then publishes them as a GitHub release.
 on:
   push:
     tags: ['v*']
@@ -10,19 +11,81 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            dist: win
+          - os: macos-latest
+            dist: mac
+          - os: ubuntu-latest
+            dist: linux
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run check
       - run: npm test
-      - run: node scripts/build-release.cjs
+      - run: npm run dist:${{ matrix.dist }}
+
+      - name: Smoke test — install and open (Windows)
+        if: matrix.dist == 'win'
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath "dist\Mini-DJ-Setup.exe" -ArgumentList '/S'
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Mini DJ\Mini DJ.exe'
+          if (-not (Test-Path $exe)) { Write-Error "not installed at $exe"; exit 1 }
+          $env:MINIDJ_SMOKE = '1'; $env:MINIDJ_MUTE = '1'; $env:MINIDJ_SHIELDS = 'public'; $env:MINIDJ_SMOKE_OUT = "$PWD\smoke.json"
+          Start-Process -Wait -FilePath $exe
+          Get-Content smoke.json
+          if (-not (Get-Content smoke.json | ConvertFrom-Json).ok) { exit 1 }
+
+      - name: Smoke test — open the .dmg's app (macOS)
+        if: matrix.dist == 'mac'
+        run: |
+          hdiutil attach dist/Mini-DJ-macOS-arm64.dmg -nobrowse -mountpoint /tmp/minidj
+          MINIDJ_SMOKE=1 MINIDJ_MUTE=1 MINIDJ_SHIELDS=public MINIDJ_SMOKE_OUT="$PWD/smoke.json" "/tmp/minidj/Mini DJ.app/Contents/MacOS/Mini DJ"
+          cat smoke.json
+          node -e 'process.exit(JSON.parse(require("fs").readFileSync("smoke.json","utf8")).ok ? 0 : 1)'
+          codesign --verify --deep "/tmp/minidj/Mini DJ.app" && echo "signature ok (ad-hoc)"
+
+      - name: Smoke test — run the AppImage (Linux)
+        if: matrix.dist == 'linux'
+        run: |
+          chmod +x dist/Mini-DJ-Linux-x86_64.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 MINIDJ_SMOKE=1 MINIDJ_MUTE=1 MINIDJ_SHIELDS=public MINIDJ_SMOKE_OUT="$PWD/smoke.json" \
+            xvfb-run --auto-servernum dist/Mini-DJ-Linux-x86_64.AppImage --no-sandbox
+          cat smoke.json
+          node -e 'process.exit(JSON.parse(require("fs").readFileSync("smoke.json","utf8")).ok ? 0 : 1)'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.dist }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: cd out && sha256sum * > SHA256SUMS.txt && ls -la
       - uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/*.zip
-            dist/SHA256SUMS.txt
+          files: out/*
           generate_release_notes: true

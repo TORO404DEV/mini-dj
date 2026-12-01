@@ -1,35 +1,80 @@
 {
   "name": "mini-dj",
-  "version": "1.1.0",
-  "description": "A YouTube music player that plays songs, never mixes: likes, playlists, radio, a «for you» feed, an editable queue, solo-audio mode and Brave's ad blocker running in any Chromium. Zero dependencies.",
+  "productName": "Mini DJ",
+  "version": "2.0.0",
+  "description": "A YouTube music player that plays songs, never mixes: likes, playlists, radio, a «for you» feed, an editable queue, solo-audio mode and Brave's ad blocker built in. A desktop app for Windows, macOS and Linux.",
+  "author": "Mini DJ contributors",
   "license": "MIT",
-  "main": "server.cjs",
+  "main": "desktop/main.cjs",
   "bin": {
     "mini-dj": "server.cjs",
     "djctl": "bin/djctl.cjs"
   },
   "scripts": {
     "start": "node server.cjs",
-    "check": "node --check server.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js",
+    "desktop": "electron .",
+    "check": "node --check server.cjs && node --check lib/app.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check desktop/main.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js",
     "test": "node --test",
-    "build:release": "node scripts/build-release.cjs"
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
   },
   "engines": {
     "node": ">=22"
   },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "io.github.toro404dev.minidj",
+    "productName": "Mini DJ",
+    "copyright": "MIT © Mini DJ contributors",
+    "asar": false,
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["desktop/**", "lib/**", "public/**", "bin/**", "server.cjs", "package.json", "LICENSE"],
+    "afterPack": "scripts/after-pack.cjs",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "Mini-DJ-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mini DJ",
+      "uninstallDisplayName": "Mini DJ",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.music",
+      "identity": null,
+      "hardenedRuntime": false,
+      "artifactName": "Mini-DJ-macOS-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Mini DJ",
+      "window": { "width": 540, "height": 380 },
+      "contents": [
+        { "x": 140, "y": 190, "type": "file" },
+        { "x": 400, "y": 190, "type": "link", "path": "/Applications" }
+      ]
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "category": "Audio",
+      "artifactName": "Mini-DJ-Linux-x86_64.${ext}"
+    }
+  },
   "keywords": [
-    "youtube",
-    "music",
-    "player",
-    "spotify",
-    "playlist",
-    "radio",
-    "brave",
-    "chrome-devtools-protocol",
-    "adblock",
-    "brave-shields",
-    "ublock-origin",
-    "audio-only"
+    "youtube", "music", "player", "desktop", "electron", "spotify", "playlist", "radio",
+    "brave", "adblock", "brave-shields", "ublock-origin", "audio-only"
   ],
   "repository": {
     "type": "git",
