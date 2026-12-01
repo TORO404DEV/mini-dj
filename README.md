@@ -17,7 +17,7 @@ Likes, playlists, song radio, a «for you» feed and an editable queue, with **B
 [![Windows · macOS · Linux](https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b)](#%EF%B8%8F-download)
 [![Ad-free](https://img.shields.io/badge/ads-blocked%20by%20Brave%20Shields-fb542b?logo=brave&logoColor=white)](#%EF%B8%8F-brave-shields-without-brave)
 
-[**⬇️ Download**](#%EF%B8%8F-download) · [Features](#-features) · [Screenshots](#-screenshots) · [How it works](#-how-it-works) · [FAQ](#-faq) · [Español](README.es.md)
+[**⬇️ Download**](#%EF%B8%8F-download) · [Features](#-features) · [Screenshots](#-screenshots) · [How it works](#%EF%B8%8F-how-it-works) · [FAQ](#-faq) · [Español](README.es.md)
 
 <br>
 
