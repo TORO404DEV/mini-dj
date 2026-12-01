@@ -31,11 +31,29 @@
     "productName": "Mini DJ",
     "copyright": "MIT © Mini DJ contributors",
     "asar": false,
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["desktop/**", "lib/**", "public/**", "bin/**", "server.cjs", "package.json", "LICENSE"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "lib/**",
+      "public/**",
+      "bin/**",
+      "server.cjs",
+      "package.json",
+      "LICENSE"
+    ],
     "afterPack": "scripts/after-pack.cjs",
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "artifactName": "Mini-DJ-Setup.${ext}"
     },
@@ -50,7 +68,15 @@
       "deleteAppDataOnUninstall": false
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon-mac.png",
       "category": "public.app-category.music",
       "identity": null,
@@ -58,23 +84,36 @@
       "artifactName": "Mini-DJ-macOS-${arch}.${ext}"
     },
     "dmg": {
-      "title": "Mini DJ",
-      "window": { "width": 540, "height": 380 },
-      "contents": [
-        { "x": 140, "y": 190, "type": "file" },
-        { "x": 400, "y": 190, "type": "link", "path": "/Applications" }
-      ]
+      "title": "Mini DJ"
     },
     "linux": {
-      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "category": "Audio",
       "artifactName": "Mini-DJ-Linux-x86_64.${ext}"
     }
   },
   "keywords": [
-    "youtube", "music", "player", "desktop", "electron", "spotify", "playlist", "radio",
-    "brave", "adblock", "brave-shields", "ublock-origin", "audio-only"
+    "youtube",
+    "music",
+    "player",
+    "desktop",
+    "electron",
+    "spotify",
+    "playlist",
+    "radio",
+    "brave",
+    "adblock",
+    "brave-shields",
+    "ublock-origin",
+    "audio-only"
   ],
   "repository": {
     "type": "git",

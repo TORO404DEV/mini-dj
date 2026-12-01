@@ -41,8 +41,10 @@ jobs:
         shell: pwsh
         run: |
           Start-Process -Wait -FilePath "dist\Mini-DJ-Setup.exe" -ArgumentList '/S'
-          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Mini DJ\Mini DJ.exe'
-          if (-not (Test-Path $exe)) { Write-Error "not installed at $exe"; exit 1 }
+          $exe = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA 'Programs') -Recurse -Filter 'Mini DJ.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $exe) { Write-Error 'Mini DJ.exe was not installed under %LOCALAPPDATA%\Programs'; exit 1 }
+          Write-Host "installed: $exe"
+          $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Mini DJ.lnk'; Write-Host "desktop shortcut: $(Test-Path $lnk)"
           $env:MINIDJ_SMOKE = '1'; $env:MINIDJ_MUTE = '1'; $env:MINIDJ_SHIELDS = 'public'; $env:MINIDJ_SMOKE_OUT = "$PWD\smoke.json"
           Start-Process -Wait -FilePath $exe
           Get-Content smoke.json

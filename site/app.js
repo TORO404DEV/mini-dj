@@ -10,13 +10,13 @@
     'hero.pill': 'Gratis y de código abierto · MIT',
     'hero.h1a': 'Música de YouTube,', 'hero.h1b': 'sin ruido.',
     'hero.lead': 'Canciones, una tras otra: nunca mixes de dos horas. Sin anuncios, gracias al bloqueador de Brave. Y un modo solo audio que gasta un 70 % menos de CPU.',
-    'hero.star': 'Estrella en GitHub', 'hero.note': 'Gratis · sin instalar · Windows, macOS y Linux', 'hero.other': 'otros sistemas',
+    'hero.star': 'Estrella en GitHub', 'hero.note': 'App de escritorio gratis · Windows, macOS y Linux', 'hero.other': 'otros sistemas',
     'chip.ads': 'anuncios', 'chip.cpu': 'CPU', 'chip.songs': 'Solo', 'chip.only': 'canciones',
-    'stats.ads': 'anuncios, también en Chrome', 'stats.radio': 'canciones por radio', 'stats.cpu': 'CPU en modo audio', 'stats.deps': 'dependencias',
+    'stats.ads': 'anuncios, sin necesitar Brave', 'stats.radio': 'canciones por radio', 'stats.cpu': 'CPU en modo audio', 'stats.deps': 'dependencias',
     'p.title': 'Tres promesas',
     'p1.h': 'Solo canciones', 'p1.p': 'Salta mixes, recopilaciones, álbumes completos y todo lo que dure más de 8 minutos, aunque lo ponga el autoplay de YouTube. No repite nada de tus últimas 60.',
     'p2.chrome': 'Chrome normal', 'p2.three': 'anuncios en 3 de 4 canciones', 'p2.zero': '0 anuncios',
-    'p2.h': 'Sin anuncios: el bloqueador de Brave', 'p2.p': 'Usa las listas y los scriptlets de Brave en cualquier navegador. No hace falta tener Brave instalado.',
+    'p2.h': 'Sin anuncios: el bloqueador de Brave', 'p2.p': 'Usa las listas y los scriptlets de Brave dentro de la app. No hace falta tener Brave instalado.',
     'p3.video': 'vídeo', 'p3.audio': 'solo audio', 'p3.per': 'CPU por cada 30 s de música',
     'p3.h': 'Ligero como una radio', 'p3.p': 'En modo solo audio no se decodifica nada de vídeo: un 70 % menos de CPU y casi nada de GPU. El ventilador de tu portátil lo agradece.',
     'f.title': 'Todo lo que una app de música debe tener',
@@ -34,10 +34,10 @@
     'st1.h': 'Las listas de Brave', 'st1.p': 'Las listas de filtros que usa Brave: uBlock Origin, EasyList y las propias de Brave.',
     'st2.h': 'Los scriptlets limpian los datos', 'st2.p': 'Pequeños scripts borran <code>adPlacements</code> de los datos del vídeo, antes de que corra el código de YouTube.',
     'st3.h': 'El reproductor ni se entera', 'st3.p': 'No había ningún anuncio que poner. Las peticiones de publicidad y rastreo también se bloquean.',
-    'd.title': 'Descarga Mini DJ', 'd.sub': 'Listo para usar, sin instalar nada. Descomprime y doble clic.',
-    'd.open.win': 'Abre «Mini DJ.cmd»', 'd.open.mac': 'Abre «Mini DJ.command»', 'd.open.linux': 'Ejecuta ./mini-dj.sh',
-    'd.needs': 'Necesita Chrome, Edge, Brave o Chromium. Windows ya trae Edge.',
-    'd.src': 'O desde el código (Node 22+):', 'd.copy': 'Copiar',
+    'd.title': 'Descarga Mini DJ', 'd.sub': 'Una app de escritorio de verdad: descargas, instalas y suena. Nada más que instalar.',
+    'd.open.win': 'Doble clic para instalar', 'd.open.mac': 'Arrastra a Aplicaciones', 'd.open.linux': 'Hazlo ejecutable y ábrelo', 'd.kind.win': 'Instalador · Windows 10 / 11',
+    'd.needs': 'Mini DJ es gratis y no lleva firma de código: la primera vez Windows dice «Más información → Ejecutar de todas formas» y macOS «clic derecho → Abrir».',
+    'd.src': 'O desde el código:', 'd.copy': 'Copiar',
     'c.h': 'Hecho a la vista de todos.', 'c.p': 'Mini DJ es gratis y con licencia MIT. Lee el código, abre un issue, manda un pull request, o deja una estrella para que otros lo encuentren.',
     'c.gh': 'Ver en GitHub',
     'foot.note': 'Sin relación con YouTube, Google, Brave ni uBlock Origin. Para escucha personal.',
@@ -59,7 +59,7 @@
   const ua = navigator.userAgent || '', plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   const os = /mac/i.test(plat) || /Mac OS X/.test(ua) ? (/iPhone|iPad/.test(ua) ? '' : 'mac') : /win/i.test(plat) || /Windows/.test(ua) ? 'win' : /linux/i.test(plat) && !/Android/.test(ua) ? 'linux' : '';
   const REL = 'https://github.com/TORO404DEV/mini-dj/releases/latest/download/';
-  const FILE = { win: 'mini-dj-windows-x64.zip', mac: 'mini-dj-macos-arm64.zip', linux: 'mini-dj-linux-x64.zip' };
+  const FILE = { win: 'Mini-DJ-Setup.exe', mac: 'Mini-DJ-macOS-arm64.dmg', linux: 'Mini-DJ-Linux-x86_64.AppImage' };
   function paintDownload() {
     const main = $('#dl-main'), label = $('#dl-main-label');
     if (os && FILE[os]) { main.href = REL + FILE[os]; label.textContent = DL[lang][os]; }
@@ -69,7 +69,7 @@
   /* Intel Mac: Chrome tells it (userAgentData.getHighEntropyValues); then the main button gets the x64 build */
   if (os === 'mac' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
     navigator.userAgentData.getHighEntropyValues(['architecture']).then(v => {
-      if (v.architecture === 'x86') { FILE.mac = 'mini-dj-macos-x64.zip'; paintDownload(); $$('.oscard').forEach(c => c.classList.toggle('mine', c.dataset.os === 'macx')); }
+      if (v.architecture === 'x86') { FILE.mac = 'Mini-DJ-macOS-x64.dmg'; paintDownload(); $$('.oscard').forEach(c => c.classList.toggle('mine', c.dataset.os === 'macx')); }
     }).catch(() => {});
   }
 

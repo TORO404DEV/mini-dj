@@ -4,14 +4,14 @@
 
 # Mini DJ
 
-**Un reproductor de música sobre YouTube que pone _canciones_, nunca mixes de una hora.**<br>
-Me gusta, playlists, radio por canción, un feed «Para ti» y una cola editable, con **el bloqueador de anuncios de Brave** integrado y un modo **solo audio** que gasta un 70 % menos de CPU.
+**Un reproductor de música de escritorio para YouTube que pone _canciones_, nunca mixes de una hora.**<br>
+Me gusta, playlists, radio por canción, un feed «Para ti» y una cola editable, con **el bloqueador de anuncios de Brave** integrado y un modo **solo audio** que gasta un 70 % menos de CPU. Windows, macOS y Linux.
 
 [![Última versión](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=ff2d95&label=versi%C3%B3n)](https://github.com/TORO404DEV/mini-dj/releases/latest)
 [![CI](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml/badge.svg)](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml)
 [![Descargas](https://img.shields.io/github/downloads/TORO404DEV/mini-dj/total?color=6c5ce7&label=descargas)](https://github.com/TORO404DEV/mini-dj/releases)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-22c55e)](LICENSE)
-[![Sin dependencias](https://img.shields.io/badge/dependencias-0-0ea5e9)](package.json)
+[![App de escritorio](https://img.shields.io/badge/escritorio-Electron-47848f?logo=electron&logoColor=white)](https://www.electronjs.org)
 
 [**⬇️ Descargar**](#%EF%B8%8F-descargar) · [Funciones](#-funciones) · [Cómo funciona](#%EF%B8%8F-cómo-funciona) · [Preguntas](#-preguntas-frecuentes) · [English](README.md)
 
@@ -30,26 +30,27 @@ YouTube tiene todas las canciones, pero como reproductor de música es malo. El 
 Mini DJ arregla eso y se queda con lo bueno de YouTube:
 
 - 🎵 **Solo canciones.** Salta mixes, recopilaciones, álbumes completos, «top 10», sesiones en vivo y todo lo que dure más de 8 minutos, aunque lo ponga el autoplay de YouTube.
-- 🛡️ **Sin anuncios.** Usa el bloqueador de Brave (sus listas y sus scriptlets) dentro de cualquier Chromium. No hace falta Brave.
+- 🛡️ **Sin anuncios.** Lleva el bloqueador de Brave (sus listas y sus scriptlets) dentro de la app. No hace falta Brave.
 - 🎧 **Ligero.** En solo audio no se decodifica nada de vídeo: un 70 % menos de CPU y casi nada de GPU.
 - 🔒 **Tuyo.** Corre en tu ordenador, sin cuenta, sin telemetría y sin nube. Tu biblioteca es un archivo JSON.
 
 ## ⬇️ Descargar
 
-Listo para usar: **no instalas nada, ni siquiera Node.js**. Cada descarga trae el suyo.
+Una app de escritorio de verdad: **descargas, instalas y suena**. No hay que instalar nada más: ni Node ni un navegador.
 
 | | Descarga | Luego |
 |---|---|---|
-| <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**mini-dj-windows-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-windows-x64.zip) | Descomprime y doble clic en **`Mini DJ.cmd`** |
-| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**mini-dj-macos-arm64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-macos-arm64.zip) | Descomprime y doble clic en **`Mini DJ.command`** ¹ |
-| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**mini-dj-macos-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-macos-x64.zip) | Descomprime y doble clic en **`Mini DJ.command`** ¹ |
-| <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**mini-dj-linux-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-linux-x64.zip) | Descomprime y ejecuta **`./mini-dj.sh`** |
+| <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**Mini-DJ-Setup.exe**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Setup.exe) | Doble clic. Mini DJ se instala y se abre; queda en el menú Inicio y en el escritorio. ¹ |
+| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**Mini-DJ-macOS-arm64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-arm64.dmg) | Ábrelo y arrastra **Mini DJ** a **Aplicaciones**. ² |
+| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**Mini-DJ-macOS-x64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-x64.dmg) | Ábrelo y arrastra **Mini DJ** a **Aplicaciones**. ² |
+| <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**Mini-DJ-Linux-x86_64.AppImage**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Linux-x86_64.AppImage) | Hazlo ejecutable y ábrelo. |
 
-Se abre tu navegador en `http://127.0.0.1:4848` y empieza la música. Deja la ventanita abierta mientras escuchas; ciérrala para parar.
+Al cerrar la ventana se cierra Mini DJ y la música para. Pausa y siguiente funcionan con las teclas multimedia del teclado.
 
-**Necesitas** Chrome, Edge, Brave o Chromium, el que ya tengas. Windows ya trae Edge, así que en Windows no hay que instalar nada.
-
-<sub>¹ La primera vez macOS puede decir que «no puede verificar al desarrollador»: clic derecho en `Mini DJ.command` → **Abrir** → **Abrir**. Las sumas de verificación están en `SHA256SUMS.txt` de la [página de la versión](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
+<sub>Mini DJ es gratis y no lleva firma de código (un certificado cuesta dinero cada año), así que la primera vez tu sistema pregunta:<br>
+¹ Windows: «Windows protegió tu PC» → **Más información** → **Ejecutar de todas formas**.<br>
+² macOS: «no se puede verificar al desarrollador» → clic derecho en Mini DJ → **Abrir** → **Abrir** (en macOS 15: Ajustes del Sistema → Privacidad y seguridad → **Abrir igualmente**).<br>
+GitHub Actions construye, instala y abre cada instalador antes de publicarlo, y sus sumas de verificación están en `SHA256SUMS.txt` de la [página de la versión](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
 
 <details>
 <summary><b>O desde el código</b></summary>
@@ -57,7 +58,8 @@ Se abre tu navegador en `http://127.0.0.1:4848` y empieza la música. Deja la ve
 ```sh
 git clone https://github.com/TORO404DEV/mini-dj.git
 cd mini-dj
-node server.cjs          # Node 22+, sin npm install
+npm install && npm run desktop     # la app de escritorio
+node server.cjs                    # o en tu navegador, sin npm install (Node 22+, más Chrome / Edge / Brave)
 ```
 </details>
 
@@ -72,7 +74,7 @@ node server.cjs          # Node 22+, sin npm install
 | ❤️ **Me gusta y 👎 no me gusta** | Las que te gustan van a «Mis canciones». Una que no te gusta no vuelve a sonar sola. |
 | 🗂️ **Playlists** | Crear, renombrar y borrar playlists, y añadir o quitar canciones. En orden o en aleatorio. |
 | 🎬 **Vídeo en vivo** | La carátula se convierte en el vídeo de la canción. |
-| 🎧 **Solo audio** | Sin vídeo: el navegador del reproductor se minimiza, YouTube baja a 144p sin dibujarse y las canciones descargadas suenan con un `<audio>`. |
+| 🎧 **Solo audio** | Sin vídeo: el reproductor se oculta, YouTube baja a 144p sin dibujarse y las canciones descargadas suenan con un `<audio>`. |
 | 💾 **Favoritas sin cortes** | Con [yt-dlp](https://github.com/yt-dlp/yt-dlp) y ffmpeg en el PATH, cada canción con ♥ se descarga una vez y suena desde el disco. |
 | ⌨️ **Terminal y API** | `djctl play "…"`, `djctl next`… para scripts, atajos de teclado, bots o agentes de IA. |
 
@@ -80,15 +82,17 @@ node server.cjs          # Node 22+, sin npm install
 
 ```mermaid
 flowchart LR
-    UI["🖥️ La página<br/>(tu navegador)"] -- "HTTP · 127.0.0.1:4848" --> S["⚡ Servidor Mini DJ<br/>Node, sin dependencias"]
-    S -- "protocolo DevTools" --> B["🌐 Su propio Chromium<br/>fuera de la pantalla"]
+    subgraph APP["🖥️ Mini DJ (una sola app)"]
+      UI["Ventana del reproductor<br/>(la que ves)"] -- "API local" --> S["⚡ Motor<br/>lib/dj.cjs"]
+      S -- "protocolo DevTools" --> B["🎵 Ventana invisible<br/>donde suena YouTube"]
+      SH["🛡️ Motor de escudos de Brave<br/>lib/shields.cjs"] -- "scriptlets · CSS · reglas de red" --> B
+    end
     B -- "reproduce" --> YT["▶️ YouTube"]
-    S -. "lee búsquedas, Mix y relacionados<br/>(nunca toca la pestaña que suena)" .-> YT
-    SH["🛡️ Motor de escudos de Brave<br/>lib/shields.cjs"] -- "scriptlets · CSS · reglas de red" --> B
-    S --- L[("💾 data/<br/>biblioteca · estado · caché")]
+    S -. "lee búsquedas, Mix y relacionados<br/>(nunca toca la ventana que suena)" .-> YT
+    S --- L[("💾 tu biblioteca<br/>estado · caché")]
 ```
 
-El servidor abre **su propio navegador** (Brave, Chrome o Edge, el que encuentre), con un perfil aparte y fuera de la vista, y maneja una pestaña por el protocolo de DevTools. El sonido sale de esa pestaña. La página que abres es el control remoto: enseña lo que suena y le dice al servidor a qué volumen.
+Mini DJ es una app de Electron con dos ventanas: la que ves y **una invisible donde suena YouTube** (sin botón en la barra de tareas, nunca toma el foco y el ratón la atraviesa). El motor la maneja por el protocolo de DevTools, igual que maneja un navegador en la versión de terminal. En solo audio esa ventana se oculta del todo y la canción sigue.
 
 Al terminar una canción, la siguiente sale de tu cola, después de la playlist o radio que suena, después de canciones parecidas a la última y, si no, de una búsqueda de tu «vibe». No repite nada de las últimas 60.
 
@@ -184,12 +188,12 @@ Todo `POST` lleva la cabecera `X-DJ: 1`. El servidor solo contesta en `127.0.0.1
 
 <details>
 <summary><b>¿Necesito Brave?</b></summary>
-No. Mini DJ lleva el bloqueador de Brave también a Chrome, Edge o Chromium. Si tienes Brave instalado, usa sus archivos; si no, arma lo mismo desde las fuentes públicas de Brave.
+No, ni ningún otro navegador: la app de escritorio reproduce YouTube dentro de sí misma. Mini DJ lleva el bloqueador de Brave por su cuenta; si tienes Brave instalado usa sus archivos, y si no, arma lo mismo desde las fuentes públicas de Brave.
 </details>
 
 <details>
-<summary><b>¿De dónde sale el sonido? ¿Puedo cerrar la página?</b></summary>
-De una ventana de navegador que Mini DJ abre fuera de la vista. Si cierras la página, la música se pausa a los ~2 minutos; con <code>MINIDJ_KEEP_PLAYING=1</code> sigue sonando.
+<summary><b>¿De dónde sale el sonido? ¿Qué pasa al cerrarlo?</b></summary>
+De una ventana invisible dentro de la app. Al cerrar la ventana de Mini DJ se cierra la app y la música para al momento. (En la versión de terminal, cerrar la página pausa la música.)
 </details>
 
 <details>

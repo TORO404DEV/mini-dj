@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0 — 2026-12-01
+
+**Mini DJ is a desktop app.** It has its own window, with no browser tab or `localhost`, and nothing else to install.
+
+### Added
+- Installers: `Mini-DJ-Setup.exe` (Windows, one click, Start menu and desktop shortcuts, uninstall from Windows settings), `.dmg` for macOS (Apple silicon and Intel) and an AppImage for Linux, with the new app icon.
+- YouTube plays inside the app, in an invisible window the engine drives. Chrome, Edge or Brave are no longer needed.
+- Media keys: play/pause, next and stop.
+- Every installer is built, installed and opened by GitHub Actions before it is published.
+
+### Changed
+- Closing the window closes the app and the music stops at once. In the command-line version, closing the page pauses the music right away instead of ~2 minutes later.
+- The portable zips and their `.cmd` / `.command` launchers are gone; the installers replace them.
+
+### Fixed
+- The engine never repositioned the player browser after connecting (a stray `//` comment swallowed the call).
+
 ## 1.1.0 — 2026-12-01
 
 ### Added

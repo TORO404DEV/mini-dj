@@ -4,16 +4,16 @@
 
 # Mini DJ
 
-**A YouTube music player that plays _songs_ — never hour-long mixes.**<br>
-Likes, playlists, song radio, a «for you» feed and an editable queue, with **Brave's ad blocker** built in and a **solo-audio** mode that cuts CPU by 70 %.
+**A desktop music player for YouTube that plays _songs_ — never hour-long mixes.**<br>
+Likes, playlists, song radio, a «for you» feed and an editable queue, with **Brave's ad blocker** built in and a **solo-audio** mode that cuts CPU by 70 %. Windows, macOS and Linux.
 
 [![Latest release](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=ff2d95&label=release)](https://github.com/TORO404DEV/mini-dj/releases/latest)
 [![CI](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml/badge.svg)](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/github/downloads/TORO404DEV/mini-dj/total?color=6c5ce7)](https://github.com/TORO404DEV/mini-dj/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 <br>
-[![Node ≥ 22](https://img.shields.io/badge/node-%E2%89%A5%2022-3c873a?logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Zero dependencies](https://img.shields.io/badge/dependencies-0-0ea5e9)](package.json)
+[![Desktop app](https://img.shields.io/badge/desktop-Electron-47848f?logo=electron&logoColor=white)](https://www.electronjs.org)
+[![Engine: zero runtime dependencies](https://img.shields.io/badge/engine%20dependencies-0-0ea5e9)](package.json)
 [![Windows · macOS · Linux](https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b)](#%EF%B8%8F-download)
 [![Ad-free](https://img.shields.io/badge/ads-blocked%20by%20Brave%20Shields-fb542b?logo=brave&logoColor=white)](#%EF%B8%8F-brave-shields-without-brave)
 
@@ -34,27 +34,27 @@ YouTube has every song, but it is a terrible music player. Autoplay drifts into 
 Mini DJ fixes that and keeps what YouTube is good at:
 
 - 🎵 **Songs only.** Mixes, compilations, full albums, «top 10» videos, live sets and anything over 8 minutes are skipped, even when YouTube's own autoplay picks them.
-- 🛡️ **No ads.** It runs Brave's ad blocker (Brave's own filter lists and scriptlets) inside any Chromium. You do not need Brave.
+- 🛡️ **No ads.** It runs Brave's ad blocker (Brave's own filter lists and scriptlets) inside the app. You do not need Brave.
 - 🎧 **Light.** In solo-audio mode no video is decoded at all: about 70 % less CPU and almost no GPU.
 - 🔒 **Yours.** It runs on your computer, with no account, no telemetry and no cloud. Your library is a JSON file.
 
 ## ⬇️ Download
 
-Ready to run: **no install, no Node.js, nothing else**. Each download includes its own runtime.
+A real desktop app: **download, install, play**. Nothing else to install — not Node, not a browser.
 
 | | Download | Then |
 |---|---|---|
-| <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**mini-dj-windows-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-windows-x64.zip) | Unzip and double-click **`Mini DJ.cmd`** |
-| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**mini-dj-macos-arm64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-macos-arm64.zip) | Unzip and double-click **`Mini DJ.command`** ¹ |
-| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**mini-dj-macos-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-macos-x64.zip) | Unzip and double-click **`Mini DJ.command`** ¹ |
-| <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**mini-dj-linux-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-linux-x64.zip) | Unzip and run **`./mini-dj.sh`** |
+| <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**Mini-DJ-Setup.exe**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Setup.exe) | Double-click it. Mini DJ installs and opens; it is in the Start menu and on your desktop. ¹ |
+| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**Mini-DJ-macOS-arm64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-arm64.dmg) | Open it and drag **Mini DJ** to **Applications**. ² |
+| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**Mini-DJ-macOS-x64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-x64.dmg) | Open it and drag **Mini DJ** to **Applications**. ² |
+| <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**Mini-DJ-Linux-x86_64.AppImage**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Linux-x86_64.AppImage) | Make it executable and open it. |
 
-Your browser opens on `http://127.0.0.1:4848` and the music starts. Keep the small window open while you listen; close it to stop.
+Closing the window closes Mini DJ and the music stops. Play/pause and next work from your keyboard's media keys.
 
-**You need** Chrome, Edge, Brave or Chromium, whichever you already have. Windows ships with Edge, so on Windows there is nothing to install.
-
-<sub>¹ The first time, macOS may say it «cannot verify the developer»: right-click `Mini DJ.command` → **Open** → **Open**.<br>
-Checksums for every file are in `SHA256SUMS.txt` on the [release page](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
+<sub>Mini DJ is free and not code-signed (a signing certificate costs money every year), so the first time your system asks:<br>
+¹ Windows: «Windows protected your PC» → **More info** → **Run anyway**.<br>
+² macOS: «cannot verify the developer» → right-click Mini DJ → **Open** → **Open** (on macOS 15: System Settings → Privacy & Security → **Open Anyway**).<br>
+Every installer is built, installed and opened by GitHub Actions before it is published, and its checksum is in `SHA256SUMS.txt` on the [release page](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
 
 <details>
 <summary><b>Run from source instead</b></summary>
@@ -62,7 +62,8 @@ Checksums for every file are in `SHA256SUMS.txt` on the [release page](https://g
 ```sh
 git clone https://github.com/TORO404DEV/mini-dj.git
 cd mini-dj
-node server.cjs          # Node 22+, no npm install needed
+npm install && npm run desktop     # the desktop app
+node server.cjs                    # or in your browser, no npm install needed (Node 22+, plus Chrome / Edge / Brave)
 ```
 </details>
 
@@ -77,10 +78,10 @@ node server.cjs          # Node 22+, no npm install needed
 | ❤️ **Likes & 👎 dislikes** | Liked songs go to «Mis canciones». A disliked song never comes back by itself. |
 | 🗂️ **Playlists** | Create, rename and delete playlists, and add or remove songs. Play them in order or shuffled. |
 | 🎬 **Live video** | Turn the cover into the song's video, streamed from the player. |
-| 🎧 **Solo audio** | No video decoded: the player browser is minimized, YouTube drops to 144p unseen, and cached songs play through an `<audio>` element. |
+| 🎧 **Solo audio** | No video decoded: the player is hidden, YouTube drops to 144p unseen, and cached songs play through an `<audio>` element. |
 | 💾 **Offline favourites** | With [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg on your PATH, every liked song is cached once and plays from disk, so it never stalls. |
 | ⌨️ **CLI & HTTP API** | `djctl play "…"`, `djctl next` and more, for scripts, hotkeys, bots or AI agents. |
-| 📱 **Responsive** | The page adapts from a wide monitor down to a narrow window. |
+| ⏯️ **Media keys** | Play/pause and next from your keyboard, even when the window is in the background. |
 
 ## 📸 Screenshots
 
@@ -104,15 +105,17 @@ node server.cjs          # Node 22+, no npm install needed
 
 ```mermaid
 flowchart LR
-    UI["🖥️ Player page<br/>(your browser)"] -- "HTTP · 127.0.0.1:4848" --> S["⚡ Mini DJ server<br/>Node, zero deps"]
-    S -- "DevTools protocol" --> B["🌐 Its own Chromium<br/>off-screen, own profile"]
+    subgraph APP["🖥️ Mini DJ (one desktop app)"]
+      UI["Player window<br/>(what you see)"] -- "local API" --> S["⚡ Engine<br/>lib/dj.cjs"]
+      S -- "DevTools protocol" --> B["🎵 Player window<br/>invisible, plays YouTube"]
+      SH["🛡️ Brave Shields engine<br/>lib/shields.cjs"] -- "scriptlets · CSS · network rules" --> B
+    end
     B -- "plays" --> YT["▶️ YouTube"]
-    S -. "reads search, Mix & related<br/>(never touches the playing tab)" .-> YT
-    SH["🛡️ Brave Shields engine<br/>lib/shields.cjs"] -- "scriptlets · CSS · network rules" --> B
-    S --- L[("💾 data/<br/>library · state · cache")]
+    S -. "reads search, Mix & related<br/>(never touches the playing window)" .-> YT
+    S --- L[("💾 your library<br/>state · cache")]
 ```
 
-The server starts **its own browser** (Brave, Chrome or Edge, whichever it finds) with a separate profile, out of sight, and drives one tab through the DevTools protocol. The sound comes from that tab. The page you open is the remote control: it shows what plays and tells the server how loud to play.
+Mini DJ is one Electron app with two windows: the one you see, and an **invisible one that plays YouTube** (no taskbar button, never takes the focus, the mouse goes through it). The engine drives the invisible one through the DevTools protocol, the same way it drives a browser in the command-line version. In solo audio that window is hidden altogether and the song plays on.
 
 When a song ends, the next one comes from your queue, then the playlist or radio that is playing, then songs like the last one, then a search for your «vibe». Nothing of the last 60 songs repeats.
 
@@ -225,12 +228,12 @@ data/               yours, git-ignored: state, library, browser profile, cached 
 
 <details>
 <summary><b>Do I need Brave?</b></summary>
-No. Mini DJ runs Brave's ad blocker in Chrome, Edge or Chromium too. If Brave <i>is</i> installed, it uses Brave's files from disk; otherwise it builds the same thing from Brave's public sources.
+No, nor any other browser: the desktop app plays YouTube inside itself. Mini DJ runs Brave's ad blocker on its own; if Brave <i>is</i> installed, it uses Brave's files from disk, otherwise it builds the same thing from Brave's public sources.
 </details>
 
 <details>
-<summary><b>Where does the sound come from? Can I close the page?</b></summary>
-From a browser window that Mini DJ starts out of sight. Closing the page pauses the music after ~2 minutes; set <code>MINIDJ_KEEP_PLAYING=1</code> to keep it playing.
+<summary><b>Where does the sound come from? What happens when I close it?</b></summary>
+From an invisible window inside the app. Closing Mini DJ's window closes the app and the music stops at once. (In the command-line version, closing the page pauses the music.)
 </details>
 
 <details>
