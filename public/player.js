@@ -76,7 +76,9 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
 
   /* ── now playing ── */
   const amb = h('div', { class: 'djp-amb' }), srcT = h('span'), src = h('div', { class: 'djp-src' }, ic('music', 14), srcT);
-  const big = h('div', { class: 'djp-big empty' }, 'MINI DJ');
+  /* nothing playing yet: the brand */
+  const brand = () => h('div', { class: 'djp-brand' }, h('img', { src: new URL('./favicon.svg', import.meta.url).href, alt: '', width: '88', height: '88' }), h('b', null, 'Mini DJ'));
+  const big = h('div', { class: 'djp-big empty' }, brand());
   const tT = h('b'), tA = h('span');
   const heart = h('button', { class: 'djp-heart', type: 'button', title: 'Me gusta: a Mis canciones', 'aria-label': 'Me gusta', onclick: () => { const N = L && L.now; if (N && N.id) like({ id: N.id, title: N.title }, !N.liked, heart); } }, ic('heart', 24));
   const radioB = h('button', { class: 'djp-heart djp-radio', type: 'button', title: 'Iniciar radio: canciones parecidas a la que suena', 'aria-label': 'Iniciar radio', onclick: () => { const N = L && L.now; if (N && N.id) startRadio({ id: N.id, title: N.title, song: N.song }); } }, ic('radio', 22));
@@ -185,7 +187,7 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
     const showVid = vidOn && !N.audio; vidB.hidden = !!N.audio;
     vidB.replaceChildren(ic(vidOn ? 'image' : 'video', 15), vidOn ? 'Carátula' : 'Vídeo'); vidB.title = vidOn ? 'Ver la carátula' : 'Ver el vídeo de la canción en vivo';
     if (N.id) { big.className = 'djp-big' + (showVid ? ' video' : ''); big.replaceChildren(...(showVid ? [vcan] : [cv(N.id)]), vidB); amb.style.backgroundImage = `url("https://i.ytimg.com/vi/${N.id}/hqdefault.jpg")`; }
-    else { big.className = 'djp-big empty'; big.replaceChildren('MINI DJ'); amb.style.backgroundImage = ''; }
+    else { big.className = 'djp-big empty'; big.replaceChildren(brand()); amb.style.backgroundImage = ''; }
   }
   function paintNow() {
     const N = (L && L.now) || {};
