@@ -41,8 +41,8 @@ Una app de escritorio de verdad: **descargas, instalas y suena**. No hay que ins
 | | Descarga | Luego |
 |---|---|---|
 | <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**Mini-DJ-Setup.exe**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Setup.exe) | Doble clic. Mini DJ se instala y se abre; queda en el menú Inicio y en el escritorio. ¹ |
-| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | **Muy pronto** | La versión de macOS está en pruebas. |
-| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | **Muy pronto** | La versión de macOS está en pruebas. |
+| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**Mini-DJ-macOS-arm64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-arm64.dmg) | Ábrelo y arrastra **Mini DJ** a **Aplicaciones**. ² |
+| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**Mini-DJ-macOS-x64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-x64.dmg) | Ábrelo y arrastra **Mini DJ** a **Aplicaciones**. ² |
 | <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**Mini-DJ-Linux-x86_64.AppImage**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Linux-x86_64.AppImage) | Hazlo ejecutable y ábrelo. |
 
 Al cerrar la ventana se cierra Mini DJ y la música para. Pausa y siguiente funcionan con las teclas multimedia del teclado.

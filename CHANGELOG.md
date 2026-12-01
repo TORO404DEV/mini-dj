@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 — 2026-12-01
+
+- **Green:** the mark, the icons, the app and the website turn green.
+- **Your language, on its own:** the app speaks English or Spanish depending on your system, and YouTube's language, country and first vibe follow it.
+- **macOS is here:** .dmg downloads for Apple silicon and Intel, each tested by opening the app on a Mac before it is published.
+
 ## 2.1.0 — 2026-12-01
 
 - **A brand of its own:** the Mini DJ mark (a pink circle with an equalizer), the Figtree typeface, and new app icons for Windows, macOS and Linux.

@@ -39,8 +39,8 @@
     'dock.s': 'Tu música, sin ruido', 'dock.dl': 'Descargar',
   };
   const EN = {}; $$('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
-  const UI = { en: { win: 'Download for Windows', mac: 'macOS: coming soon', linux: 'Download for Linux', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
-               es: { win: 'Descargar para Windows', mac: 'macOS: muy pronto', linux: 'Descargar para Linux', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
+  const UI = { en: { win: 'Download for Windows', mac: 'Download for macOS', linux: 'Download for Linux', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
+               es: { win: 'Descargar para Windows', mac: 'Descargar para macOS', linux: 'Descargar para Linux', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
   let lang = (() => { try { const s = localStorage.getItem('minidj.lang'); if (s === 'en' || s === 'es') return s; } catch (e) {} /* the visitor's languages in order: the first one we speak wins (a French visitor who also reads Spanish gets Spanish) */
     for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) { const b = String(l).toLowerCase().slice(0, 2); if (b === 'es' || b === 'en') return b; }
     return 'en'; })();
@@ -49,7 +49,7 @@
   const ua = navigator.userAgent || '', plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   const os = /iPhone|iPad|Android/.test(ua) ? '' : /mac/i.test(plat) || /Mac OS X/.test(ua) ? 'mac' : /win/i.test(plat) || /Windows/.test(ua) ? 'win' : /linux/i.test(plat) ? 'linux' : '';
   const REL = 'https://github.com/TORO404DEV/mini-dj/releases/latest/download/';
-  const FILE = { win: 'Mini-DJ-Setup.exe', mac: '', linux: 'Mini-DJ-Linux-x86_64.AppImage' };   // mac: '' = not released yet → the releases page
+  const FILE = { win: 'Mini-DJ-Setup.exe', mac: 'Mini-DJ-macOS-arm64.dmg', linux: 'Mini-DJ-Linux-x86_64.AppImage' };
   let card = os === 'mac' ? 'mac' : os;
   function paintDownload() {
     const href = os && FILE[os] ? REL + FILE[os] : os === 'mac' ? 'https://github.com/TORO404DEV/mini-dj/releases' : '#download';
