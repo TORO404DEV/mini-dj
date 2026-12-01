@@ -16,7 +16,7 @@
     "check": "node --check server.cjs && node --check lib/app.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check desktop/main.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js",
     "test": "node --test",
     "dist:win": "electron-builder --win --publish never",
-    "dist:mac": "electron-builder --mac --publish never",
+    "dist:mac": "electron-builder --mac --publish never && sh scripts/make-dmg.sh",
     "dist:linux": "electron-builder --linux --publish never"
   },
   "engines": {
@@ -70,7 +70,7 @@
     "mac": {
       "target": [
         {
-          "target": "dmg",
+          "target": "dir",
           "arch": [
             "arm64",
             "x64"
@@ -80,11 +80,7 @@
       "icon": "build/icon-mac.png",
       "category": "public.app-category.music",
       "identity": null,
-      "hardenedRuntime": false,
-      "artifactName": "Mini-DJ-macOS-${arch}.${ext}"
-    },
-    "dmg": {
-      "title": "Mini DJ"
+      "hardenedRuntime": false
     },
     "linux": {
       "target": [

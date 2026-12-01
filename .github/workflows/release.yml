@@ -34,9 +34,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      # Spotlight indexing the freshly made disk image keeps it «busy» and hdiutil cannot detach it (a known runner issue)
-      - if: matrix.dist == 'mac'
-        run: sudo mdutil -a -i off || true
       - run: npm run dist:${{ matrix.dist }}
       - uses: actions/upload-artifact@v4
         with:
