@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 — 2026-12-01
+
+- **A brand of its own:** the Mini DJ mark (a pink circle with an equalizer), the Figtree typeface, and new app icons for Windows, macOS and Linux.
+- The app shows the mark when nothing is playing yet.
+- The website, redesigned.
+- Each system's installer is published as soon as it passes its own test.
+
 ## 2.0.0 — 2026-12-01
 
 **Mini DJ is a desktop app.** It has its own window, with no browser tab or `localhost`, and nothing else to install.

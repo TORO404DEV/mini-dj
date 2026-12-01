@@ -161,6 +161,7 @@ h1 { font-size: clamp(52px, 9vw, 112px); font-weight: 900; letter-spacing: -.05e
 .oscard.mine::after { content: attr(data-mine); position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: #fff; background: var(--pk); padding: 3px 8px; border-radius: 99px; }
 .oscard svg { width: 42px; height: 42px; margin-bottom: 10px; color: #fff; }
 .oscard b { font-size: 20px; font-weight: 800; } .oscard span { color: var(--mut); font-size: 13.5px; }
+.oscard.soon { opacity: .62; } .oscard.soon em { color: var(--mut); }
 .oscard em { margin-top: 14px; font-style: normal; font-size: 13.5px; font-weight: 700; color: var(--pk2); }
 .needs { text-align: center; color: var(--mut); font-size: 14.5px; margin: 28px auto 0; max-width: 720px; }
 .src { margin: 36px auto 0; max-width: 960px; text-align: center; color: var(--ink2); font-size: 14.5px; }

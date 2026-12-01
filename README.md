@@ -45,8 +45,8 @@ A real desktop app: **download, install, play**. Nothing else to install — not
 | | Download | Then |
 |---|---|---|
 | <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**Mini-DJ-Setup.exe**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Setup.exe) | Double-click it. Mini DJ installs and opens; it is in the Start menu and on your desktop. ¹ |
-| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**Mini-DJ-macOS-arm64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-arm64.dmg) | Open it and drag **Mini DJ** to **Applications**. ² |
-| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**Mini-DJ-macOS-x64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-x64.dmg) | Open it and drag **Mini DJ** to **Applications**. ² |
+| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | **Coming soon** | The macOS build is being tested. |
+| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | **Coming soon** | The macOS build is being tested. |
 | <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**Mini-DJ-Linux-x86_64.AppImage**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Linux-x86_64.AppImage) | Make it executable and open it. |
 
 Closing the window closes Mini DJ and the music stops. Play/pause and next work from your keyboard's media keys.

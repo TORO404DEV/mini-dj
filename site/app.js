@@ -30,7 +30,7 @@
     'st2.h': 'Los scriptlets limpian los datos', 'st2.p': 'Pequeños scripts borran <code>adPlacements</code> de los datos del vídeo, antes de que corra el código de YouTube.',
     'st3.h': 'El reproductor ni se entera', 'st3.p': 'No había ningún anuncio que poner. Las peticiones de publicidad y rastreo también se bloquean.',
     'd.title': 'Consigue Mini DJ', 'd.sub': 'Una app de escritorio de verdad: descargas, instalas y suena. Nada más que instalar.',
-    'd.kind.win': 'Instalador · Windows 10 / 11', 'd.open.win': 'Doble clic para instalar', 'd.open.mac': 'Arrastra a Aplicaciones', 'd.open.linux': 'Hazlo ejecutable y ábrelo',
+    'd.kind.win': 'Instalador · Windows 10 / 11', 'd.open.win': 'Doble clic para instalar', 'd.open.mac': 'Arrastra a Aplicaciones', 'd.open.linux': 'Hazlo ejecutable y ábrelo', 'd.soon': 'Próximamente',
     'd.needs': 'Mini DJ es gratis y no lleva firma de código: la primera vez Windows dice «Más información → Ejecutar de todas formas» y macOS «clic derecho → Abrir».',
     'd.src': 'O desde el código:', 'd.copy': 'Copiar',
     'c.h': 'Hecho a la vista de todos.', 'c.p': 'Mini DJ es gratis y con licencia MIT. Lee el código, abre un issue, manda un pull request, o deja una estrella para que otros lo encuentren.',
@@ -39,25 +39,25 @@
     'dock.s': 'Tu música, sin ruido', 'dock.dl': 'Descargar',
   };
   const EN = {}; $$('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
-  const UI = { en: { win: 'Download for Windows', mac: 'Download for macOS', linux: 'Download for Linux', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
-               es: { win: 'Descargar para Windows', mac: 'Descargar para macOS', linux: 'Descargar para Linux', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
+  const UI = { en: { win: 'Download for Windows', mac: 'macOS: coming soon', linux: 'Download for Linux', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
+               es: { win: 'Descargar para Windows', mac: 'macOS: muy pronto', linux: 'Descargar para Linux', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
   let lang = (() => { try { const s = localStorage.getItem('minidj.lang'); if (s === 'en' || s === 'es') return s; } catch (e) {} return /^es\b/i.test(navigator.language || '') ? 'es' : 'en'; })();
 
   /* ── the download for this computer ── */
   const ua = navigator.userAgent || '', plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   const os = /iPhone|iPad|Android/.test(ua) ? '' : /mac/i.test(plat) || /Mac OS X/.test(ua) ? 'mac' : /win/i.test(plat) || /Windows/.test(ua) ? 'win' : /linux/i.test(plat) ? 'linux' : '';
   const REL = 'https://github.com/TORO404DEV/mini-dj/releases/latest/download/';
-  const FILE = { win: 'Mini-DJ-Setup.exe', mac: 'Mini-DJ-macOS-arm64.dmg', linux: 'Mini-DJ-Linux-x86_64.AppImage' };
+  const FILE = { win: 'Mini-DJ-Setup.exe', mac: '', linux: 'Mini-DJ-Linux-x86_64.AppImage' };   // mac: '' = not released yet → the releases page
   let card = os === 'mac' ? 'mac' : os;
   function paintDownload() {
-    const href = os && FILE[os] ? REL + FILE[os] : '#download';
+    const href = os && FILE[os] ? REL + FILE[os] : os === 'mac' ? 'https://github.com/TORO404DEV/mini-dj/releases' : '#download';
     $('#dl-main').href = href; $('#dl-dock').href = href;
     $('#dl-main-label').textContent = os ? UI[lang][os] : UI[lang].any;
     $$('.oscard').forEach(c => { const m = c.dataset.os === card; c.classList.toggle('mine', m); if (m) c.dataset.mine = UI[lang].mine; else delete c.dataset.mine; });
   }
   /* an Intel Mac says so to Chrome (userAgentData.getHighEntropyValues): then the x64 build */
   if (os === 'mac' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-    navigator.userAgentData.getHighEntropyValues(['architecture']).then(v => { if (v.architecture === 'x86') { FILE.mac = 'Mini-DJ-macOS-x64.dmg'; card = 'macx'; paintDownload(); } }).catch(() => {});
+    navigator.userAgentData.getHighEntropyValues(['architecture']).then(v => { if (v.architecture === 'x86') { if (FILE.mac) FILE.mac = 'Mini-DJ-macOS-x64.dmg'; card = 'macx'; paintDownload(); } }).catch(() => {});
   }
 
   function setLang(l) {
