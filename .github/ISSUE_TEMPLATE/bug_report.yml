@@ -1,0 +1,36 @@
+name: 🐛 Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS (Apple silicon), macOS (Intel), Linux]
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it?
+      options: [Downloaded zip, From source (node server.cjs)]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Player browser
+      placeholder: Chrome 140 / Edge / Brave / Chromium…
+  - type: textarea
+    id: log
+    attributes:
+      label: What the Mini DJ window printed
+      description: Copy the lines from the console window, if any.
+      render: text

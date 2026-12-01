@@ -1,0 +1,71 @@
+/* The ad-blocking engine (lib/shields.cjs), offline: how it reads rules, which apply to YouTube, and what it does to a request. */
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const { scriptletArgs, domainsApply, compileNet, decide, extract, bundle } = require('../lib/shields.cjs')._test;
+
+test('scriptlet arguments are read the way uBlock reads them', () => {
+  assert.deepEqual(scriptletArgs(String.raw`trusted-replace-xhr-response, /"ads.*?\}\]\,/, , /player/`), ['trusted-replace-xhr-response', '/"ads.*?\\}\\],/', '', '/player/']);
+  assert.deepEqual(scriptletArgs(`trusted-rpfr, '"adPlacements"', '"no_ads"', player?`), ['trusted-rpfr', '"adPlacements"', '"no_ads"', 'player?']);
+  assert.deepEqual(scriptletArgs('set, ytInitialPlayerResponse.adSlots, undefined'), ['set', 'ytInitialPlayerResponse.adSlots', 'undefined']);
+});
+
+test('domain lists: hosts, entities, negations', () => {
+  assert.equal(domainsApply('youtube.com', 'www.youtube.com'), true);
+  assert.equal(domainsApply('youtube.*', 'www.youtube.com'), true);
+  assert.equal(domainsApply('m.youtube.com,music.youtube.com', 'www.youtube.com'), false);
+  assert.equal(domainsApply('*,~youtube.com', 'www.youtube.com'), false);
+  assert.equal(domainsApply('~example.com', 'www.youtube.com'), true);
+  assert.equal(domainsApply('', 'www.youtube.com'), null);
+});
+
+test('only YouTube rules are kept, exceptions turn them off, dependencies go in once', () => {
+  const acc = { js: [], jsExc: [], css: new Set(), cssExc: new Set(), net: [] };
+  extract([
+    'www.youtube.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)',
+    'www.youtube.com##+js(json-prune, playerAds)',
+    'www.youtube.com#@#+js(json-prune, playerAds)',
+    'example.com##+js(set, foo, 1)',
+    'youtube.com##.ytd-ad-slot-renderer',
+    'youtube.com##div:has-text(Ad)',
+    '||doubleclick.net^',
+  ].join('\n'), acc);
+  assert.equal(acc.js.length, 2); assert.equal(acc.jsExc.length, 1);
+  assert.deepEqual([...acc.css], ['.ytd-ad-slot-renderer']);   // procedural selectors are not applied
+  assert.deepEqual(acc.net, ['||doubleclick.net^']);
+  const RES = [
+    { name: 'set-constant.js', aliases: ['set.js', 'set'], dependencies: ['safe-self.fn'], src: 'function setConstant(a, b) { safeSelf(); }' },
+    { name: 'json-prune.js', aliases: [], dependencies: ['safe-self.fn'], src: 'function jsonPrune(a) { safeSelf(); }' },
+    { name: 'safe-self.fn', aliases: [], dependencies: [], src: 'function safeSelf() { return 1; }' },
+  ];
+  const b = bundle(acc.js, acc.jsExc, RES);
+  assert.equal(b.n, 1, 'the excepted scriptlet does not run');
+  assert.match(b.code, /setConstant\("ytInitialPlayerResponse\.adPlacements", "undefined"\)/);
+  assert.equal((b.code.match(/function safeSelf/g) || []).length, 1);
+  assert.doesNotThrow(() => new Function(b.code));
+});
+
+test('network: block, exception, important, redirect, third-party, badfilter', () => {
+  const NET = compileNet([
+    '||doubleclick.net^',
+    '||youtube.com/api/stats/ads^',
+    '@@||youtube.com/api/stats/ads^$xhr',
+    '||googletagservices.com/tag/js/gpt.js$script,redirect=googletagservices_gpt.js',
+    '||ads.example^$important',
+    '@@||ads.example^',
+    '/pagead/*$third-party',
+    '||tracker.example^$domain=~youtube.com',
+    '||gone.example^',
+    '||gone.example^$badfilter',
+  ]);
+  const d = (u, t = 'xhr') => decide(NET, u, t);
+  assert.ok(d('https://googleads.g.doubleclick.net/pagead/id'));
+  assert.equal(d('https://www.youtube.com/api/stats/ads?x=1', 'xhr'), null, 'an @@ exception lets it through');
+  assert.ok(d('https://www.youtube.com/api/stats/ads?x=1', 'image'), 'the exception is only for xhr');
+  assert.equal(d('https://www.googletagservices.com/tag/js/gpt.js', 'script').redirect, 'googletagservices_gpt.js');
+  assert.ok(d('https://ads.example/x'), '$important beats an exception');
+  assert.ok(d('https://other.example/pagead/1'), 'third-party to youtube.com');
+  assert.equal(d('https://www.youtube.com/pagead/1'), null, 'first-party: not third-party');
+  assert.equal(d('https://tracker.example/t'), null, 'its domain option leaves YouTube out');
+  assert.equal(d('https://gone.example/x'), null, '$badfilter removes the rule');
+  assert.equal(d('https://www.youtube.com/youtubei/v1/player'), null, 'the player itself is never blocked');
+});

@@ -1,6 +1,6 @@
 {
   "name": "mini-dj",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A YouTube music player that plays songs, never mixes: likes, playlists, radio, a «for you» feed, an editable queue, solo-audio mode and Brave's ad blocker running in any Chromium. Zero dependencies.",
   "license": "MIT",
   "main": "server.cjs",
@@ -10,7 +10,9 @@
   },
   "scripts": {
     "start": "node server.cjs",
-    "check": "node --check server.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js"
+    "check": "node --check server.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js",
+    "test": "node --test",
+    "build:release": "node scripts/build-release.cjs"
   },
   "engines": {
     "node": ">=22"
@@ -28,5 +30,13 @@
     "brave-shields",
     "ublock-origin",
     "audio-only"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TORO404DEV/mini-dj.git"
+  },
+  "homepage": "https://github.com/TORO404DEV/mini-dj#readme",
+  "bugs": {
+    "url": "https://github.com/TORO404DEV/mini-dj/issues"
+  }
 }

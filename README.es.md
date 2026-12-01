@@ -1,0 +1,222 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="112" alt="Logo de Mini DJ">
+
+# Mini DJ
+
+**Un reproductor de música sobre YouTube que pone _canciones_, nunca mixes de una hora.**<br>
+Me gusta, playlists, radio por canción, un feed «Para ti» y una cola editable, con **el bloqueador de anuncios de Brave** integrado y un modo **solo audio** que gasta un 70 % menos de CPU.
+
+[![Última versión](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=ff2d95&label=versi%C3%B3n)](https://github.com/TORO404DEV/mini-dj/releases/latest)
+[![CI](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml/badge.svg)](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml)
+[![Descargas](https://img.shields.io/github/downloads/TORO404DEV/mini-dj/total?color=6c5ce7&label=descargas)](https://github.com/TORO404DEV/mini-dj/releases)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-22c55e)](LICENSE)
+[![Sin dependencias](https://img.shields.io/badge/dependencias-0-0ea5e9)](package.json)
+
+[**⬇️ Descargar**](#%EF%B8%8F-descargar) · [Funciones](#-funciones) · [Cómo funciona](#%EF%B8%8F-cómo-funciona) · [Preguntas](#-preguntas-frecuentes) · [English](README.md)
+
+<br>
+
+<img src="docs/demo.gif" alt="Mini DJ: buscar una canción, darle me gusta, la cola y una playlist" width="860">
+
+</div>
+
+<br>
+
+## 🤔 Por qué
+
+YouTube tiene todas las canciones, pero como reproductor de música es malo. El autoplay acaba en un «MIX GRANDES ÉXITOS 2026» de dos horas, los anuncios cortan entre canción y canción, y una pestaña de fondo con vídeo se come la CPU.
+
+Mini DJ arregla eso y se queda con lo bueno de YouTube:
+
+- 🎵 **Solo canciones.** Salta mixes, recopilaciones, álbumes completos, «top 10», sesiones en vivo y todo lo que dure más de 8 minutos, aunque lo ponga el autoplay de YouTube.
+- 🛡️ **Sin anuncios.** Usa el bloqueador de Brave (sus listas y sus scriptlets) dentro de cualquier Chromium. No hace falta Brave.
+- 🎧 **Ligero.** En solo audio no se decodifica nada de vídeo: un 70 % menos de CPU y casi nada de GPU.
+- 🔒 **Tuyo.** Corre en tu ordenador, sin cuenta, sin telemetría y sin nube. Tu biblioteca es un archivo JSON.
+
+## ⬇️ Descargar
+
+Listo para usar: **no instalas nada, ni siquiera Node.js**. Cada descarga trae el suyo.
+
+| | Descarga | Luego |
+|---|---|---|
+| <img src="https://img.shields.io/badge/-Windows-0078D6?logo=windows&logoColor=white" alt="Windows"> | [**mini-dj-windows-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-windows-x64.zip) | Descomprime y doble clic en **`Mini DJ.cmd`** |
+| <img src="https://img.shields.io/badge/-macOS%20(Apple%20silicon)-000000?logo=apple&logoColor=white" alt="macOS Apple silicon"> | [**mini-dj-macos-arm64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-macos-arm64.zip) | Descomprime y doble clic en **`Mini DJ.command`** ¹ |
+| <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**mini-dj-macos-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-macos-x64.zip) | Descomprime y doble clic en **`Mini DJ.command`** ¹ |
+| <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**mini-dj-linux-x64.zip**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/mini-dj-linux-x64.zip) | Descomprime y ejecuta **`./mini-dj.sh`** |
+
+Se abre tu navegador en `http://127.0.0.1:4848` y empieza la música. Deja la ventanita abierta mientras escuchas; ciérrala para parar.
+
+**Necesitas** Chrome, Edge, Brave o Chromium, el que ya tengas. Windows ya trae Edge, así que en Windows no hay que instalar nada.
+
+<sub>¹ La primera vez macOS puede decir que «no puede verificar al desarrollador»: clic derecho en `Mini DJ.command` → **Abrir** → **Abrir**. Las sumas de verificación están en `SHA256SUMS.txt` de la [página de la versión](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
+
+<details>
+<summary><b>O desde el código</b></summary>
+
+```sh
+git clone https://github.com/TORO404DEV/mini-dj.git
+cd mini-dj
+node server.cjs          # Node 22+, sin npm install
+```
+</details>
+
+## ✨ Funciones
+
+| | |
+|---|---|
+| 📻 **Radio** | Una estación desde cualquier canción. Sale del propio «Mix» de YouTube de esa canción, lleva como mucho 3 canciones por artista y crece sola mientras escuchas. |
+| ✨ **Para ti** | Canciones parecidas a las que escuchas y te gustan («porque escuchaste…»), en scroll infinito, recargables y sin IA. |
+| 🔎 **Buscar** | Cualquier canción de YouTube, con carátula y duración. Primero lo que ya tienes en tu biblioteca. |
+| 📜 **Cola editable** | Arrastrar para reordenar, poner la siguiente, quitar o poner ya. También ves lo que queda de la playlist que suena. |
+| ❤️ **Me gusta y 👎 no me gusta** | Las que te gustan van a «Mis canciones». Una que no te gusta no vuelve a sonar sola. |
+| 🗂️ **Playlists** | Crear, renombrar y borrar playlists, y añadir o quitar canciones. En orden o en aleatorio. |
+| 🎬 **Vídeo en vivo** | La carátula se convierte en el vídeo de la canción. |
+| 🎧 **Solo audio** | Sin vídeo: el navegador del reproductor se minimiza, YouTube baja a 144p sin dibujarse y las canciones descargadas suenan con un `<audio>`. |
+| 💾 **Favoritas sin cortes** | Con [yt-dlp](https://github.com/yt-dlp/yt-dlp) y ffmpeg en el PATH, cada canción con ♥ se descarga una vez y suena desde el disco. |
+| ⌨️ **Terminal y API** | `djctl play "…"`, `djctl next`… para scripts, atajos de teclado, bots o agentes de IA. |
+
+## ⚙️ Cómo funciona
+
+```mermaid
+flowchart LR
+    UI["🖥️ La página<br/>(tu navegador)"] -- "HTTP · 127.0.0.1:4848" --> S["⚡ Servidor Mini DJ<br/>Node, sin dependencias"]
+    S -- "protocolo DevTools" --> B["🌐 Su propio Chromium<br/>fuera de la pantalla"]
+    B -- "reproduce" --> YT["▶️ YouTube"]
+    S -. "lee búsquedas, Mix y relacionados<br/>(nunca toca la pestaña que suena)" .-> YT
+    SH["🛡️ Motor de escudos de Brave<br/>lib/shields.cjs"] -- "scriptlets · CSS · reglas de red" --> B
+    S --- L[("💾 data/<br/>biblioteca · estado · caché")]
+```
+
+El servidor abre **su propio navegador** (Brave, Chrome o Edge, el que encuentre), con un perfil aparte y fuera de la vista, y maneja una pestaña por el protocolo de DevTools. El sonido sale de esa pestaña. La página que abres es el control remoto: enseña lo que suena y le dice al servidor a qué volumen.
+
+Al terminar una canción, la siguiente sale de tu cola, después de la playlist o radio que suena, después de canciones parecidas a la última y, si no, de una búsqueda de tu «vibe». No repite nada de las últimas 60.
+
+## 🛡️ El bloqueador de Brave, sin Brave
+
+Brave bloquea los anuncios de YouTube mejor que casi todos, y todo lo que usa es público. Son tres piezas:
+
+1. **Listas de filtros**: las de uBlock Origin, EasyList, EasyPrivacy y las de Brave, según su catálogo ([brave/adblock-resources](https://github.com/brave/adblock-resources)).
+2. **Scriptlets**: funciones pequeñas que las listas llaman por nombre. YouTube manda sus anuncios *dentro de los datos del propio vídeo* (`adPlacements`, `playerAds`, `adSlots`), y scriptlets como `json-prune-fetch-response` los borran antes de que el reproductor los lea: nunca se entera de que había un anuncio.
+3. **El motor** ([adblock-rust](https://github.com/brave/adblock-rust)), que decide qué scriptlets, CSS y reglas de red recibe cada página.
+
+[`lib/shields.cjs`](lib/shields.cjs) es ese motor (3) reescrito en JavaScript para las páginas que abre el reproductor, sobre las listas y scriptlets **de Brave** (1 y 2):
+
+- **¿Tienes Brave?** Usa exactamente los archivos de tu Brave.
+- **¿No?** Arma lo mismo desde las fuentes públicas de las que lo arma Brave. Los scriptlets de uBlock Origin son código descargado, así que se pasan a texto en un **proceso hijo con el modelo de permisos de Node** (sin red, sin escribir, sin leer nada fuera de su carpeta), nunca en el servidor.
+
+En YouTube aplica:
+- los scriptlets `##+js(…)`, con sus dependencias y excepciones `#@#`;
+- el CSS cosmético del sitio;
+- las reglas de red: `||host^`, `$domain`, `$third-party`, tipos, `@@`, `$important`, `$badfilter` y `$redirect` con el recurso neutro.
+
+Se actualiza una vez al día y lo de YouTube queda guardado para arrancar sin red. Debajo hay una red de seguridad: si aun así se cuela un anuncio, se silencia, se salta y se adelanta.
+
+> **Medido** con Google Chrome normal y las mismas 4 canciones. Sin Mini DJ, los datos del reproductor de YouTube traían anuncios en 3 de 4 y uno llegó a verse. Con Mini DJ hubo **0 anuncios** y unas 150 peticiones de publicidad y rastreo bloqueadas.
+
+## 🎧 Solo audio
+
+| CPU del navegador del reproductor, cada 30 s | Vídeo | **Solo audio** |
+|---|---|---|
+| Renderizador | 8,2 s | **3,4 s** |
+| GPU | 3,9 s | **0,01 s** |
+| Total | 12,9 s | **3,9 s (−70 %)** |
+
+Se activa con el botón 🎧 o con `djctl audio on`. En este modo las búsquedas nunca usan la pestaña que suena: YouTube se lee desde el servidor, así que nada corta la música.
+
+## ⌨️ Terminal
+
+```sh
+node bin/djctl.cjs now                         # lo que suena
+node bin/djctl.cjs play "rosalía despechá"     # esa canción, ya
+node bin/djctl.cjs queue "bad bunny dtmf"      # después de esta
+node bin/djctl.cjs vibe "rock en español 90s"  # lo que suena cuando no hay nada pedido
+node bin/djctl.cjs next | stop | start | like | unlike
+node bin/djctl.cjs mine shuffle                # tus me gusta, en aleatorio
+node bin/djctl.cjs playlist play "Gym"
+node bin/djctl.cjs audio on | audio off
+```
+
+<details>
+<summary><b>⚙️ Configuración</b> (variables de entorno, todas opcionales)</summary>
+
+| Variable | Qué hace | Por defecto |
+|---|---|---|
+| `MINIDJ_PORT` | Puerto de la página | `4848` |
+| `MINIDJ_CDP_PORT` | Puerto DevTools del navegador del reproductor | `9334` |
+| `MINIDJ_DATA` | Carpeta de datos | `./data` |
+| `MINIDJ_BROWSER` | Ruta a Brave, Chrome, Edge o Chromium | lo busca solo |
+| `MINIDJ_BROWSER_ARGS` | Opciones extra para ese navegador (p. ej. `--mute-audio`) | — |
+| `MINIDJ_YTDLP` · `MINIDJ_FFMPEG` | Rutas a yt-dlp / ffmpeg (favoritas sin cortes) | el PATH |
+| `MINIDJ_VIBE` | Qué suena cuando no hay nada pedido | `pop latino actual` |
+| `MINIDJ_HL` · `MINIDJ_GL` | Idioma y país de YouTube para buscar | `es` · `MX` |
+| `MINIDJ_SHIELDS` | Bloqueador: `auto` (Brave del PC; si no, fuentes públicas) · `local` · `public` · `off` | `auto` |
+| `MINIDJ_KEEP_PLAYING` | `1` = sigue sonando sin ninguna página abierta | apagado (pausa a los ~2 min) |
+| `MINIDJ_NO_OPEN` | `1` = no abre la página al arrancar | apagado |
+
+</details>
+
+<details>
+<summary><b>🔌 API HTTP</b></summary>
+
+Todo `POST` lleva la cabecera `X-DJ: 1`. El servidor solo contesta en `127.0.0.1` / `localhost`.
+
+| Ruta | |
+|---|---|
+| `GET /api/dj` | Lo que suena (posición, lista, estadísticas del bloqueador…) |
+| `GET /api/dj/library` | Historial, me gusta, playlists, cola, lo que viene |
+| `GET /api/dj/feed?page=N&fresh=1` | «Para ti», de 20 en 20 |
+| `GET /api/dj/frame` | El fotograma actual del vídeo (JPEG) |
+| `POST /api/dj` `{ cmd, q }` | `next · play · queue · vibe · stop · start · like · unlike · likes · mine · playlist · audio` |
+| `POST /api/dj/play` `{ id }` · `{ pid \| mine, shuffle, from }` | Poner una canción, una playlist o tus me gusta |
+| `POST /api/dj/find` `{ q }` | Buscar en YouTube (solo canciones) |
+| `POST /api/dj/queue` `{ id, title }` | A la cola |
+| `POST /api/dj/queue/edit` `{ op, qid, to, li }` | `remove · move · top · play · clear · list_skip · list_play · list_stop` |
+| `POST /api/dj/like` · `/api/dj/dislike` `{ id, on }` | ♥ / 👎 |
+| `POST /api/dj/playlist` `{ op, pid, name, id }` | `create · rename · delete · add · remove` |
+| `POST /api/dj/radio` `{ id, title }` | Radio desde esa canción |
+| `POST /api/dj/mode` `{ audio }` | Solo audio sí / no |
+| `POST /api/dj/listen` `{ vol }` | Volumen 0–100, y «alguien escucha» |
+
+</details>
+
+## ❓ Preguntas frecuentes
+
+<details>
+<summary><b>¿Necesito Brave?</b></summary>
+No. Mini DJ lleva el bloqueador de Brave también a Chrome, Edge o Chromium. Si tienes Brave instalado, usa sus archivos; si no, arma lo mismo desde las fuentes públicas de Brave.
+</details>
+
+<details>
+<summary><b>¿De dónde sale el sonido? ¿Puedo cerrar la página?</b></summary>
+De una ventana de navegador que Mini DJ abre fuera de la vista. Si cierras la página, la música se pausa a los ~2 minutos; con <code>MINIDJ_KEEP_PLAYING=1</code> sigue sonando.
+</details>
+
+<details>
+<summary><b>¿Por qué salta algunos vídeos?</b></summary>
+A propósito: pone canciones, no mixes ni recopilaciones de una hora. Lo que en el título diga mix, playlist, recopilación, álbum completo, top N, sesión… o dure más de 8 minutos, se salta. Una canción que eliges tú siempre suena.
+</details>
+
+<details>
+<summary><b>¿Lo puedo usar desde el móvil?</b></summary>
+Todavía no. Solo escucha en <code>127.0.0.1</code> y solo contesta a <code>localhost</code>, a propósito: no tiene inicio de sesión, así que cualquiera que llegara a él podría controlarlo. Un modo de red local con código de emparejamiento sería una buena primera contribución.
+</details>
+
+<details>
+<summary><b>¿Esto está permitido?</b></summary>
+Mini DJ lee las páginas públicas de YouTube y maneja un navegador normal; no usa la API de YouTube y puede romperse si YouTube cambia su web. Úsalo para escucha personal y respeta los <a href="https://www.youtube.com/t/terms">términos de YouTube</a>. Descargar canciones con yt-dlp puede no estar permitido en tu país; es opcional y está apagado si no instalas yt-dlp.
+</details>
+
+## 🤝 Contribuir
+
+Issues y pull requests, bienvenidos: [CONTRIBUTING.md](CONTRIBUTING.md). Corre `npm run check && npm test` antes de abrir un PR; no hay nada que instalar.
+
+## 📜 Licencia
+
+[MIT](LICENSE) © colaboradores de Mini DJ.
+
+Las listas de filtros y los scriptlets se **descargan al usarlo**, no vienen en este repositorio, y tienen sus propias licencias: uBlock Origin (GPLv3), EasyList (CC BY-SA 3.0 / GPLv3) y Brave (MPL-2.0). Las descargas llevan el Node.js oficial con su licencia (`runtime/NODE-LICENSE`). Mini DJ no tiene relación con YouTube, Google, Brave ni uBlock Origin.
+
+<div align="center"><br>
+<sub>Si Mini DJ te salva de un mix de dos horas más, una ⭐ ayuda a que otros lo encuentren.</sub>
+</div>
