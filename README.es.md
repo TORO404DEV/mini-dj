@@ -13,7 +13,7 @@ Me gusta, playlists, radio por canción, un feed «Para ti» y una cola editable
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-22c55e)](LICENSE)
 [![App de escritorio](https://img.shields.io/badge/escritorio-Electron-47848f?logo=electron&logoColor=white)](https://www.electronjs.org)
 
-[**⬇️ Descargar**](#%EF%B8%8F-descargar) · [Funciones](#-funciones) · [Cómo funciona](#%EF%B8%8F-cómo-funciona) · [Preguntas](#-preguntas-frecuentes) · [English](README.md)
+[**⬇️ Descargar**](#%EF%B8%8F-descargar) · [Web](https://minidj.ih0st.app) · [Funciones](#-funciones) · [Cómo funciona](#%EF%B8%8F-cómo-funciona) · [Preguntas](#-preguntas-frecuentes) · [English](README.md)
 
 <br>
 
