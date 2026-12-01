@@ -1,0 +1,4 @@
+# everything the player keeps on this PC: its browser profile, state, library and downloaded songs
+data/
+node_modules/
+*.log

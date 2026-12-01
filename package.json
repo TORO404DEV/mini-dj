@@ -1,0 +1,14 @@
+{
+  "name": "mini-dj",
+  "version": "1.0.0",
+  "description": "A YouTube music player that plays songs, never mixes: likes, playlists, radio, a «for you» feed, an editable queue and offline copies of your liked songs. Zero dependencies.",
+  "license": "MIT",
+  "main": "server.cjs",
+  "bin": { "mini-dj": "server.cjs", "djctl": "bin/djctl.cjs" },
+  "scripts": {
+    "start": "node server.cjs",
+    "check": "node --check server.cjs && node --check lib/dj.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js"
+  },
+  "engines": { "node": ">=22" },
+  "keywords": ["youtube", "music", "player", "spotify", "playlist", "radio", "brave", "chrome-devtools-protocol"]
+}
