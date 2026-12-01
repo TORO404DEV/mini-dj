@@ -6,6 +6,7 @@
      node bin/djctl.cjs queue "<song>"      after this one
      node bin/djctl.cjs vibe "<the style>"  the style it follows from now on (and a song of it now)
      node bin/djctl.cjs stop | start        pause / play again
+     node bin/djctl.cjs audio on | audio off   solo audio (no video decoded) / video again
    The library («Mis canciones» and playlists, data/library.json):
      node bin/djctl.cjs like | unlike       the song that plays now into / out of «Mis canciones»
      node bin/djctl.cjs likes               the liked songs

@@ -28,6 +28,7 @@ const P = {
   radio: 'M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2M12 13.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z',
   vol2: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13', vol1: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7', mute: 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
   video: 'M3 6h12v12H3zM15 10l6-3.5v11L15 14', image: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01',
+  headphones: 'M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H4a1 1 0 0 1-1-1zM21 14h-3v6h2a1 1 0 0 0 1-1z', shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z',
   check: 'M5 12.5l4.5 4.5L19 7.5', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', yt: 'M3.5 8.2a3 3 0 0 1 2.1-2.1C7.5 5.6 12 5.6 12 5.6s4.5 0 6.4.5a3 3 0 0 1 2.1 2.1c.5 1.9.5 3.8.5 3.8s0 1.9-.5 3.8a3 3 0 0 1-2.1 2.1c-1.9.5-6.4.5-6.4.5s-4.5 0-6.4-.5a3 3 0 0 1-2.1-2.1C3 13.9 3 12 3 12s0-1.9.5-3.8zM10 9.2v5.6l4.8-2.8z',
 };
 /* the search: without accents or case, every word must be in the song, the artist or the title */
@@ -115,10 +116,14 @@ export function createDjPlayer({ changed, onClose, standalone = false } = {}) { 
     vidBusy = false; vidT = setTimeout(frameLoop, 110);
   }
 
+  /* SOLO AUDIO (dj.cjs setAudio): no video decoded or streamed to this page; the cover stays */
+  const audioB = h('button', { class: 'djp-talk djp-audiob', type: 'button', onclick: () => toggleAudio() }, ic('headphones', 15), 'Solo audio');
+  /* what Brave's ad blocker did (dj.cjs → lib/shields.cjs) */
+  const shieldEl = h('div', { class: 'djp-shield' });
   const now = h('section', { class: 'djp-now' }, amb, src, big,
     h('div', { class: 'djp-meta' }, h('div', { class: 't' }, tT, tA), radioB, hate, heart),
     h('div', { class: 'djp-prog' }, t0, h('div', { class: 'djp-bar' }, barI), t1),
-    h('div', { class: 'djp-ctl' }, prevB, ppB, nextB), volRow, why, findB);
+    h('div', { class: 'djp-ctl' }, prevB, ppB, nextB), volRow, why, h('div', { class: 'djp-pills' }, findB, audioB), shieldEl);
 
   /* ── the library ── */
   const tabsEl = h('div', { class: 'djp-tabs', role: 'tablist' }), scroll = h('div', { class: 'djp-scroll' });
@@ -173,9 +178,10 @@ export function createDjPlayer({ changed, onClose, standalone = false } = {}) { 
   /* the big square: the cover, or (live video on) the song's video in 16:9; the toggle sits on it */
   function paintBig(force) {
     const N = (L && L.now) || {};
-    if (!force && N.id === shownId) return; shownId = N.id;
+    const key = N.id + (N.audio ? ':a' : ''); if (!force && key === shownId) return; shownId = key;
+    const showVid = vidOn && !N.audio; vidB.hidden = !!N.audio;
     vidB.replaceChildren(ic(vidOn ? 'image' : 'video', 15), vidOn ? 'Carátula' : 'Vídeo'); vidB.title = vidOn ? 'Ver la carátula' : 'Ver el vídeo de la canción en vivo';
-    if (N.id) { big.className = 'djp-big' + (vidOn ? ' video' : ''); big.replaceChildren(...(vidOn ? [vcan] : [cv(N.id)]), vidB); amb.style.backgroundImage = `url("https://i.ytimg.com/vi/${N.id}/hqdefault.jpg")`; }
+    if (N.id) { big.className = 'djp-big' + (showVid ? ' video' : ''); big.replaceChildren(...(showVid ? [vcan] : [cv(N.id)]), vidB); amb.style.backgroundImage = `url("https://i.ytimg.com/vi/${N.id}/hqdefault.jpg")`; }
     else { big.className = 'djp-big empty'; big.replaceChildren('MINI DJ'); amb.style.backgroundImage = ''; }
   }
   function paintNow() {
@@ -188,6 +194,11 @@ export function createDjPlayer({ changed, onClose, standalone = false } = {}) { 
       : N.on === false ? 'En pausa' : N.playing ? 'Sonando' : 'Esperando…';
     const on = N.on !== false; ppB.replaceChildren(ic(on ? 'pause' : 'play', 26)); ppB.title = on ? 'Pausar' : 'Reproducir'; ppB.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
     prevB.disabled = !(L && L.history && L.history.length); nextB.disabled = !!pending;
+    audioB.classList.toggle('on', !!N.audio); audioB.title = N.audio ? 'Solo audio activado: toca para volver al vídeo' : 'Solo audio: no se decodifica vídeo (gasta menos)'; audioB.setAttribute('aria-pressed', String(!!N.audio));
+    const sh = N.shields || {}; shieldEl.hidden = !sh.on;
+    if (sh.on) { const n = (sh.blocked || 0) + (sh.redirected || 0) + (N.ads_seen || 0);
+      shieldEl.replaceChildren(ic('shield', 12), h('span', { text: 'Escudos de Brave' + (n ? ' · ' + n + (n === 1 ? ' bloqueo' : ' bloqueos') : ' · activos') }));
+      shieldEl.title = `Bloqueador de anuncios de Brave (${sh.source === 'brave-local' ? 'de tu Brave instalado' : 'listas públicas de Brave'}): ${sh.scriptlets} scriptlets en YouTube, ${sh.rules} reglas de red. Peticiones bloqueadas: ${sh.blocked || 0} · respuestas neutras: ${sh.redirected || 0} · anuncios que aun así aparecieron (silenciados y saltados): ${N.ads_seen || 0}.`; }
     why.textContent = N.note ? '⚠ ' + N.note : N.queue && N.queue.length ? '⏭ Después: ' + N.queue[0] + (N.queue.length > 1 ? ` (+${N.queue.length - 1})` : '') : N.why ? '♪ ' + N.why : ''; why.title = why.textContent;
     const hasNext = !!(L && ((L.queue || []).length || (L.list || []).length)); why.classList.toggle('go', hasNext); why.onclick = hasNext ? () => setTab('queue') : null;   // «Después: …» opens the queue
     progress();
@@ -202,6 +213,9 @@ export function createDjPlayer({ changed, onClose, standalone = false } = {}) { 
   }
 
   /* ── the orders ── */
+  async function toggleAudio() { const on = !(L && L.now && L.now.audio);
+    await once('audio', async () => { const r = await post('/api/dj/mode', { audio: on }); if (!r.ok) say(r.error || 'No salió.', true);
+      else say(on ? 'Solo audio: sin vídeo, menos consumo' : 'Vídeo activado'); reload(); }); }
   async function toggle() { const on = !(L && L.now && L.now.on === false);
     await once('pp', async () => { const r = await post('/api/dj', { cmd: on ? 'stop' : 'start' }); if (!r.ok) say(r.error || 'No salió.', true); reload(); }); }
   async function skip() { if (pending) return; pending = 'next'; paintNow();

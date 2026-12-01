@@ -13,6 +13,8 @@
      MINIDJ_VIBE          what it plays when nothing is queued               ("pop latino actual")
      MINIDJ_HL / MINIDJ_GL  YouTube's language and country for searches     (es / MX)
      MINIDJ_KEEP_PLAYING  1 = keep playing with no page open                (off: it pauses ~2 min after the last page closes)
+     MINIDJ_SHIELDS       Brave's ad blocker: auto (Brave on this PC, else the public sources Brave uses) · local · public · off   (auto)
+     MINIDJ_BROWSER_ARGS  extra flags for the player's browser, space-separated (e.g. --mute-audio)
      MINIDJ_NO_OPEN       1 = do not open the page on start
 
    It listens on 127.0.0.1 only, and answers only to Host 127.0.0.1 / localhost (no DNS rebinding). */
@@ -25,6 +27,7 @@ const DJ = require('./lib/dj.cjs')({
   browser: env.MINIDJ_BROWSER || '', ytdlp: env.MINIDJ_YTDLP || '', ffmpeg: env.MINIDJ_FFMPEG || '',
   vibe: env.MINIDJ_VIBE || undefined, hl: env.MINIDJ_HL || undefined, gl: env.MINIDJ_GL || undefined,
   keepPlaying: /^(1|true|yes|on)$/i.test(env.MINIDJ_KEEP_PLAYING || ''),
+  shields: (env.MINIDJ_SHIELDS || 'auto').toLowerCase(), browserArgs: String(env.MINIDJ_BROWSER_ARGS || '').split(/\s+/).filter(Boolean),
 });
 
 const PUB = path.join(__dirname, 'public');

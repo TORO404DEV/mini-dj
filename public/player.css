@@ -210,3 +210,9 @@
 
 /* a [hidden] button stays hidden: `all:unset` on the buttons would otherwise show it */
 .djp [hidden] { display:none !important; }
+
+/* ── «Buscar una canción» and «Solo audio» side by side; Brave's shields below ── */
+.djp-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.djp-talk.on { color:#fff; background:var(--pk); } .djp-talk.on:hover { background:var(--pk2); }
+.djp-shield { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--mut); cursor:default; }
+.djp-shield svg { color:#fb542b; }   /* Brave's lion orange */
