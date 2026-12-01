@@ -1,7 +1,7 @@
 /* Mini DJ — the player (player.js): dark, its cover big on the left; the feed, the search, the queue, the history, «Mis canciones» and
    the playlists on the right. Pink is its accent. */
 .djp { position:fixed; inset:0; z-index:50; display:none; place-items:center; background:rgba(2,4,10,.62); backdrop-filter:blur(10px) saturate(.9);
-  --pk:#ff2d95; --pk2:#ff6ab4; --bg:#0d0f15; --bg2:#151821; --bg3:#1d2130; --line:rgba(255,255,255,.07); --ink:#f4f6fb; --ink2:#c3c9d8; --mut:#8a92a6;
+  --pk:#1fdf64; --pk2:#5cf08f; --bg:#0d0f15; --bg2:#151821; --bg3:#1d2130; --line:rgba(255,255,255,.07); --ink:#f4f6fb; --ink2:#c3c9d8; --mut:#8a92a6;
   font-family:'Figtree','Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
 .djp.on { display:grid; animation:djp-in .16s ease-out; }
 @keyframes djp-in { from { opacity:0; } }
@@ -20,7 +20,7 @@
 .djp-src { align-self:stretch; display:flex; align-items:center; gap:7px; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); min-height:16px; }
 .djp-src span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .djp-big { position:relative; width:min(270px, 40vh, 100%); aspect-ratio:1; flex:0 0 auto; border-radius:14px; overflow:hidden; background:#000; box-shadow:0 22px 50px rgba(0,0,0,.55); }
-.djp-big.empty { display:grid; place-items:center; background:linear-gradient(135deg, #2a0b24, #05060a); color:var(--pk); font-weight:900; font-size:30px; letter-spacing:-.02em; }
+.djp-big.empty { display:grid; place-items:center; background:linear-gradient(135deg, #0a2a17, #05060a); color:var(--pk); font-weight:900; font-size:30px; letter-spacing:-.02em; }
 /* YouTube's hqdefault is 4:3 with the 16:9 picture letterboxed: scaled so the picture fills the square and the black bars fall outside */
 .djp-cv { position:absolute; left:50%; top:50%; width:177.78%; height:133.34%; transform:translate(-50%,-50%); object-fit:cover; display:block; }
 .djp-cv.mq { height:100%; }
@@ -58,12 +58,12 @@
 .djp-qx { all:unset; cursor:pointer; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; color:var(--ink2); background:rgba(255,255,255,.08); }
 .djp-qx:hover { background:rgba(255,255,255,.18); color:#fff; } .djp-qx[hidden] { display:none; }
 /* the song search («Buscar»): the box grows, a section per source, the agent's line, skeleton rows while YouTube answers */
-.djp-search.big { height:48px; border-radius:12px; padding-left:16px; background:rgba(255,255,255,.1); border-color:rgba(255,45,149,.35); }
+.djp-search.big { height:48px; border-radius:12px; padding-left:16px; background:rgba(255,255,255,.1); border-color:rgba(31,223,100,.35); }
 .djp-search.big .djp-q { font-size:15.5px; font-weight:600; }
 .djp-tab svg { vertical-align:-2px; margin-right:6px; }
-.djp-findb { background:rgba(255,45,149,.16); color:#ffd1e8; } .djp-findb:hover { background:rgba(255,45,149,.3); color:#fff; }
+.djp-findb { background:rgba(31,223,100,.16); color:#c8f7d9; } .djp-findb:hover { background:rgba(31,223,100,.3); color:#fff; }
 .djp-hero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:36px 24px 20px; }
-.djp-hero .ic { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg, #ff2d95, #6a1bff); color:#fff; margin-bottom:6px; }
+.djp-hero .ic { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg, #1fdf64, #6a1bff); color:#fff; margin-bottom:6px; }
 .djp-hero b { font-size:20px; font-weight:850; } .djp-hero p { margin:0; max-width:430px; color:var(--mut); font-size:13.5px; line-height:1.5; }
 .djp-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:18px; max-width:520px; } .djp-chips small { flex-basis:100%; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
 .djp-chip { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; max-width:240px; padding:7px 12px; border-radius:99px; background:rgba(255,255,255,.07); color:var(--ink2); font-size:12.5px; font-weight:650; }
@@ -71,7 +71,7 @@
 .djp-sec { display:flex; align-items:center; gap:12px; white-space:nowrap; min-width:0; padding:12px 8px 6px; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
 .djp-ai { display:inline-flex; align-items:center; gap:7px; min-width:0; font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--pk2); }
 .djp-ai span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .djp-ai.done { color:var(--mut); } .djp-ai.done svg { color:#35e08f; flex:0 0 auto; }
-.djp-spin { width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,106,180,.3); border-top-color:var(--pk2); animation:djp-rot .8s linear infinite; flex:0 0 auto; }
+.djp-spin { width:12px; height:12px; border-radius:50%; border:2px solid rgba(92,240,143,.3); border-top-color:var(--pk2); animation:djp-rot .8s linear infinite; flex:0 0 auto; }
 @keyframes djp-rot { to { transform:rotate(360deg); } }
 .djp-sk { cursor:default; } .djp-sk:hover { background:none; }
 .djp-sk .c, .djp-sk .tt i { background:linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.11), rgba(255,255,255,.05)); background-size:200% 100%; animation:djp-sh 1.2s ease-in-out infinite; }
@@ -82,7 +82,7 @@
 .djp-head { display:flex; align-items:center; gap:16px; padding:8px 8px 16px; }
 .djp-mosaic { width:92px; height:92px; flex:0 0 auto; border-radius:10px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; background:var(--bg3); box-shadow:0 10px 26px rgba(0,0,0,.4); }
 .djp-mosaic.one { grid-template-columns:1fr; } .djp-mosaic > div { position:relative; overflow:hidden; }
-.djp-mosaic.liked { display:grid; place-items:center; grid-template-columns:1fr; background:linear-gradient(135deg, #ff2d95, #6a1bff); color:#fff; }
+.djp-mosaic.liked { display:grid; place-items:center; grid-template-columns:1fr; background:linear-gradient(135deg, #1fdf64, #6a1bff); color:#fff; }
 .djp-head .ht { flex:1; min-width:0; } .djp-head small { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
 .djp-head h3 { margin:3px 0 4px; font-size:24px; font-weight:900; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .djp-head .hs { font-size:12.5px; color:var(--mut); }
@@ -173,7 +173,7 @@
 .djp-hate:hover { color:#ff6a6a; }
 
 /* ── standalone: the window IS the page (no backdrop, no ✕) ── */
-.djp.standalone { background:radial-gradient(1200px 700px at 20% 0%, #1a0b1a 0%, #07080c 60%); backdrop-filter:none; }
+.djp.standalone { background:radial-gradient(1200px 700px at 20% 0%, #081a10 0%, #07080c 60%); backdrop-filter:none; }
 .djp.standalone .djp-win { width:min(1280px, calc(100vw - 32px)); height:min(860px, calc(100vh - 32px)); }
 .djp.standalone .djp-tabs { padding-right:20px; }
 @media (max-width:760px) {
@@ -213,7 +213,7 @@
 
 /* ── «Buscar una canción» and «Solo audio» side by side; Brave's shields below ── */
 .djp-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-.djp-talk.on { color:#fff; background:var(--pk); } .djp-talk.on:hover { background:var(--pk2); }
+.djp-talk.on { color:#04120a; background:var(--pk); } .djp-talk.on:hover { background:var(--pk2); }
 .djp-shield { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--mut); cursor:default; }
 .djp-shield svg { color:#fb542b; }   /* Brave's lion orange */
 
@@ -223,7 +223,7 @@
 @media (max-width:760px) { .djp.standalone.desktop .djp-win { width:100vw; height:100vh; } }
 
 /* ── the brand, when nothing plays yet ── */
-.djp-big.empty { background:radial-gradient(120% 90% at 30% 10%, #2a1630 0%, #121219 55%, #08080c 100%); }
+.djp-big.empty { background:radial-gradient(120% 90% at 30% 10%, #0f2a1d 0%, #121219 55%, #08080c 100%); }
 .djp-brand { display:flex; flex-direction:column; align-items:center; gap:14px; }
-.djp-brand img { width:88px; height:88px; filter:drop-shadow(0 14px 30px rgba(255,45,149,.45)); }
+.djp-brand img { width:88px; height:88px; filter:drop-shadow(0 14px 30px rgba(31,223,100,.45)); }
 .djp-brand b { font-size:26px; font-weight:850; letter-spacing:-.03em; color:#fff; }

@@ -21,12 +21,13 @@ const { execFile } = require('child_process');
 const { startMiniDJ, optionsFromEnv } = require('./lib/app.cjs');
 
 const opts = optionsFromEnv();
+const ES = (() => { try { return /^es/i.test(Intl.DateTimeFormat().resolvedOptions().locale); } catch (e) { return false; } })();
 startMiniDJ(opts).then(({ url }) => {
-  console.log(`♪ Mini DJ en ${url}  (Ctrl+C para salir)`);
+  console.log(ES ? `♪ Mini DJ en ${url}  (Ctrl+C para salir)` : `♪ Mini DJ at ${url}  (Ctrl+C to quit)`);
   if (/^(1|true|yes|on)$/i.test(process.env.MINIDJ_NO_OPEN || '')) return;
   const [cmd, args] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
   execFile(cmd, args, { windowsHide: true }, () => {});
 }).catch(e => {
-  console.error(e.code === 'EADDRINUSE' ? `[mini-dj] El puerto ${opts.port} ya está en uso: ¿ya está abierto Mini DJ? (o usa MINIDJ_PORT=otro)` : '[mini-dj] ' + e.message);
+  console.error(e.code === 'EADDRINUSE' ? (ES ? `[mini-dj] El puerto ${opts.port} ya está en uso: ¿ya está abierto Mini DJ? (o usa MINIDJ_PORT=otro)` : `[mini-dj] Port ${opts.port} is already in use: is Mini DJ already running? (or set MINIDJ_PORT=another)`) : '[mini-dj] ' + e.message);
   process.exit(1);
 });

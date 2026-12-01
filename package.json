@@ -1,7 +1,7 @@
 {
   "name": "mini-dj",
   "productName": "Mini DJ",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A YouTube music player that plays songs, never mixes: likes, playlists, radio, a «for you» feed, an editable queue, solo-audio mode and Brave's ad blocker built in. A desktop app for Windows, macOS and Linux.",
   "author": "Mini DJ contributors",
   "license": "MIT",
@@ -13,7 +13,7 @@
   "scripts": {
     "start": "node server.cjs",
     "desktop": "electron .",
-    "check": "node --check server.cjs && node --check lib/app.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check desktop/main.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js",
+    "check": "node --check server.cjs && node --check lib/app.cjs && node --check lib/dj.cjs && node --check lib/shields.cjs && node --check lib/shields-ubo.cjs && node --check desktop/main.cjs && node --check bin/djctl.cjs && node --check --input-type=module < public/player.js && node --check --input-type=module < public/i18n.js",
     "test": "node --test",
     "dist:win": "electron-builder --win --publish never",
     "dist:mac": "electron-builder --mac --publish never && sh scripts/make-dmg.sh",

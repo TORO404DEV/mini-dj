@@ -46,6 +46,7 @@ else {
     mdj = await startMiniDJ({
       port: 0, dataDir: path.join(app.getPath('userData'), 'data'), cdpPort: CDP, keepPlaying: true,
       shields: (process.env.MINIDJ_SHIELDS || 'auto').toLowerCase(), vibe: process.env.MINIDJ_VIBE || undefined,
+      locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getLocale(),
       embedded: { onAudio: on => { if (!player || player.isDestroyed()) return; if (on) player.hide(); else player.showInactive(); } },
     });
 

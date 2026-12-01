@@ -15,6 +15,7 @@
    songs out, play in order or shuffled). Song titles are put on the page as TEXT. Esc closes what is on top first; «/» or Ctrl+F
    goes to the search box. */
 import { h } from './kit.js';
+import { tx, LANG, LOCALE } from './i18n.js';
 
 const P = {
   heart: 'M12 20.3s-7.6-4.6-7.6-10.4A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.5c0 5.8-7.6 10.4-7.6 10.4z',
@@ -42,10 +43,10 @@ function ic(name, size = 18, fill = FILLED.has(name)) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', P[name]); s.appendChild(p); return s;
 }
 const mmss = s => { s = Math.max(0, Math.floor(Number(s) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const hhmm = t => (t ? new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : '');
-const dayOf = t => { if (!t) return ''; const d = new Date(t), n = new Date(); if (d.toDateString() === n.toDateString()) return 'Hoy'; const y = new Date(n); y.setDate(n.getDate() - 1); if (d.toDateString() === y.toDateString()) return 'Ayer';
-  return d.toLocaleDateString('es', { day: 'numeric', month: 'short' }); };
-const songs = n => n === 1 ? '1 canción' : n + ' canciones';
+const hhmm = t => (t ? new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) : '');
+const dayOf = t => { if (!t) return ''; const d = new Date(t), n = new Date(); if (d.toDateString() === n.toDateString()) return tx('Hoy'); const y = new Date(n); y.setDate(n.getDate() - 1); if (d.toDateString() === y.toDateString()) return tx('Ayer');
+  return d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }); };
+const songs = n => n === 1 ? tx('1 canción') : n + tx(' canciones');
 /* a cover: YouTube's hqdefault (4:3, letterboxed) scaled so the picture fills the square; if it fails, mqdefault (16:9, no bars) */
 function cv(id) {
   return h('img', { class: 'djp-cv', src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, alt: '', loading: 'lazy', draggable: 'false',
@@ -55,7 +56,7 @@ function cv(id) {
 export function createDjPlayer({ changed, onClose, standalone = false, desktop = false } = {}) {   // onClose: whoever opened it puts back what was in front
   if (!document.querySelector('link[data-djp]')) document.head.appendChild(h('link', { rel: 'stylesheet', href: new URL('./player.css', import.meta.url).href, 'data-djp': '1' }));
   const get = async p => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
-  const post = async (p, b) => { try { const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DJ': '1' }, body: JSON.stringify(b) }); return await r.json(); } catch (e) { return { ok: false, error: 'El reproductor no contestó (¿está abierto su servidor?).' }; } };
+  const post = async (p, b) => { try { const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DJ': '1' }, body: JSON.stringify(b) }); return await r.json(); } catch (e) { return { ok: false, error: tx('El reproductor no contestó (¿está abierto su servidor?).') }; } };
 
   let open = false, L = null, tab = 'foryou', pid = null, layer = null, timer = 0, tickT = 0, seq = 0, sig = '', pending = '', toastT = 0, qy = '', qyShown = '';
   const busy = new Set();
@@ -63,10 +64,10 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   async function once(key, fn) { if (busy.has(key)) return; busy.add(key); try { return await fn(); } finally { busy.delete(key); } }
 
   /* ── the window ── */
-  const root = h('div', { class: 'djp', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Reproductor del DJ' });
+  const root = h('div', { class: 'djp', role: 'dialog', 'aria-modal': 'true', 'aria-label': tx('Reproductor del DJ') });
   const win = h('div', { class: 'djp-win', tabindex: '-1' });
   const tst = h('div', { class: 'djp-toast', role: 'status', 'aria-live': 'polite' });
-  const say = (text, bad) => { tst.textContent = text; tst.className = 'djp-toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { tst.className = 'djp-toast'; }, 2600); };
+  const say = (text, bad) => { tst.textContent = tx(text); tst.className = 'djp-toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { tst.className = 'djp-toast'; }, 2600); };
   if (standalone) root.classList.add('standalone');
   if (desktop) root.classList.add('desktop');   // the desktop app: the player IS the window
   /* the page closes (a tab, the browser): the music stops now, not minutes later */
@@ -80,17 +81,17 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   const brand = () => h('div', { class: 'djp-brand' }, h('img', { src: new URL('./favicon.svg', import.meta.url).href, alt: '', width: '88', height: '88' }), h('b', null, 'Mini DJ'));
   const big = h('div', { class: 'djp-big empty' }, brand());
   const tT = h('b'), tA = h('span');
-  const heart = h('button', { class: 'djp-heart', type: 'button', title: 'Me gusta: a Mis canciones', 'aria-label': 'Me gusta', onclick: () => { const N = L && L.now; if (N && N.id) like({ id: N.id, title: N.title }, !N.liked, heart); } }, ic('heart', 24));
-  const radioB = h('button', { class: 'djp-heart djp-radio', type: 'button', title: 'Iniciar radio: canciones parecidas a la que suena', 'aria-label': 'Iniciar radio', onclick: () => { const N = L && L.now; if (N && N.id) startRadio({ id: N.id, title: N.title, song: N.song }); } }, ic('radio', 22));
+  const heart = h('button', { class: 'djp-heart', type: 'button', title: tx('Me gusta: a Mis canciones'), 'aria-label': tx('Me gusta'), onclick: () => { const N = L && L.now; if (N && N.id) like({ id: N.id, title: N.title }, !N.liked, heart); } }, ic('heart', 24));
+  const radioB = h('button', { class: 'djp-heart djp-radio', type: 'button', title: tx('Iniciar radio: canciones parecidas a la que suena'), 'aria-label': tx('Iniciar radio'), onclick: () => { const N = L && L.now; if (N && N.id) startRadio({ id: N.id, title: N.title, song: N.song }); } }, ic('radio', 22));
   const t0 = h('span', null, '0:00'), barI = h('i'), t1 = h('span', null, '0:00');
-  const prevB = h('button', { class: 'djp-ib', type: 'button', title: 'La anterior (del historial)', 'aria-label': 'Anterior', onclick: () => { const p = L && L.history && L.history[0]; if (p) play(p); } }, ic('prev', 22));
+  const prevB = h('button', { class: 'djp-ib', type: 'button', title: tx('La anterior (del historial)'), 'aria-label': tx('Anterior'), onclick: () => { const p = L && L.history && L.history[0]; if (p) play(p); } }, ic('prev', 22));
   const ppB = h('button', { class: 'djp-pp', type: 'button', onclick: () => toggle() });
-  const nextB = h('button', { class: 'djp-ib', type: 'button', title: 'La siguiente', 'aria-label': 'Siguiente', onclick: () => skip() }, ic('next', 22));
+  const nextB = h('button', { class: 'djp-ib', type: 'button', title: tx('La siguiente'), 'aria-label': tx('Siguiente'), onclick: () => skip() }, ic('next', 22));
   const why = h('div', { class: 'djp-why' });
   /* where «Háblale al DJ» was: the way to the song search — the «Buscar» tab, its box ready to type in */
-  const findB = h('button', { class: 'djp-talk djp-findb', type: 'button', title: 'Busca cualquier canción en YouTube ( / )', onclick: () => { setTab('find'); qIn.focus(); qIn.select(); } }, ic('search', 15), 'Buscar una canción');
+  const findB = h('button', { class: 'djp-talk djp-findb', type: 'button', title: tx('Busca cualquier canción en YouTube ( / )'), onclick: () => { setTab('find'); qIn.focus(); qIn.select(); } }, ic('search', 15), tx('Buscar una canción'));
   /* «No me gusta»: it goes to the next one, and never comes back by itself */
-  const hate = h('button', { class: 'djp-heart djp-hate', type: 'button', title: 'No me gusta: pasa a otra y no vuelve a sonar sola', 'aria-label': 'No me gusta',
+  const hate = h('button', { class: 'djp-heart djp-hate', type: 'button', title: tx('No me gusta: pasa a otra y no vuelve a sonar sola'), 'aria-label': tx('No me gusta'),
     onclick: () => { const N = L && L.now; if (N && N.id) dislike({ id: N.id, title: N.title }, true); } }, ic('down1', 22));
   /* ── THE VOLUME (standalone): the server's player follows it. The page says it every few seconds (POST /api/dj/listen): that is also
      how the server knows someone is listening — with no page for a while, it pauses. ── */
@@ -99,7 +100,7 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   const volIn = h('input', { class: 'djp-volr', type: 'range', min: '0', max: '100', step: '1', 'aria-label': 'Volumen', title: 'Volumen' });
   const muteB = h('button', { class: 'djp-ib djp-mute', type: 'button', onclick: () => { muted = !muted; try { localStorage.setItem(MUTEK, muted ? '1' : '0'); } catch (e) {} paintVol(); listen(); } });
   function paintVol() { volIn.value = String(vol); volIn.style.setProperty('--v', (muted ? 0 : vol) + '%'); muteB.replaceChildren(ic(muted || !vol ? 'mute' : vol < 45 ? 'vol1' : 'vol2', 19));
-    muteB.title = muted ? 'Activar el sonido' : 'Silenciar'; muteB.setAttribute('aria-label', muteB.title); volIn.classList.toggle('off', muted); }
+    muteB.title = muted ? tx('Activar el sonido') : tx('Silenciar'); muteB.setAttribute('aria-label', muteB.title); volIn.classList.toggle('off', muted); }
   volIn.addEventListener('input', () => { vol = Number(volIn.value) || 0; if (muted && vol) { muted = false; try { localStorage.setItem(MUTEK, '0'); } catch (e) {} } try { localStorage.setItem(VOLK, String(vol)); } catch (e) {} paintVol(); listen(); });
   const listen = () => { if (!standalone) return; fetch('/api/dj/listen', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DJ': '1' }, body: JSON.stringify({ vol: muted ? 0 : vol }) }).catch(() => {}); };
   const volRow = standalone ? h('div', { class: 'djp-vol' }, muteB, volIn) : null;
@@ -122,7 +123,7 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   }
 
   /* SOLO AUDIO (dj.cjs setAudio): no video decoded or streamed to this page; the cover stays */
-  const audioB = h('button', { class: 'djp-talk djp-audiob', type: 'button', onclick: () => toggleAudio() }, ic('headphones', 15), 'Solo audio');
+  const audioB = h('button', { class: 'djp-talk djp-audiob', type: 'button', onclick: () => toggleAudio() }, ic('headphones', 15), tx('Solo audio'));
   /* what Brave's ad blocker did (dj.cjs → lib/shields.cjs) */
   const shieldEl = h('div', { class: 'djp-shield' });
   const now = h('section', { class: 'djp-now' }, amb, src, big,
@@ -136,8 +137,8 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
      tab, filtering as he types by song, artist and title, without accents or case. It lives outside the list, so a refresh (every 2 s)
      repaints the songs and never the box: the focus and the caret stay. ✕ clears it, Esc clears it before closing the window; with
      nothing in his library that matches, one row offers to look for it on YouTube (the DJ's own search: songs only, never a mix). */
-  const qIn = h('input', { class: 'djp-q', type: 'search', placeholder: 'Buscar en el historial', 'aria-label': 'Buscar', autocomplete: 'off', spellcheck: 'false', maxlength: '80' });
-  const qX = h('button', { class: 'djp-qx', type: 'button', title: 'Borrar la búsqueda', 'aria-label': 'Borrar la búsqueda', hidden: true, onclick: () => { setQuery(''); qIn.focus(); } }, ic('x', 14));
+  const qIn = h('input', { class: 'djp-q', type: 'search', placeholder: tx('Buscar en el historial'), 'aria-label': tx('Buscar'), autocomplete: 'off', spellcheck: 'false', maxlength: '80' });
+  const qX = h('button', { class: 'djp-qx', type: 'button', title: tx('Borrar la búsqueda'), 'aria-label': tx('Borrar la búsqueda'), hidden: true, onclick: () => { setQuery(''); qIn.focus(); } }, ic('x', 14));
   const qBox = h('label', { class: 'djp-search' }, ic('search', 16), qIn, qX);
   function setQuery(v) { if (qIn.value !== v) qIn.value = v; qy = v; qX.hidden = !v; if (tab === 'find') findSoon(); paintLib(true); }
   qIn.addEventListener('input', () => setQuery(qIn.value));
@@ -161,15 +162,15 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   async function findRun(q) {
     const r = await post('/api/dj/find', { q });
     if (!open || q !== qy.trim()) return;                     // he typed on: this answer is for an older text
-    F.loading = false; if (r.ok) F.raw = r.items || []; else F.err = r.error || 'YouTube no contestó.';
+    F.loading = false; if (r.ok) F.raw = r.items || []; else F.err = tx(r.error) || tx('YouTube no contestó.');
     if (tab === 'find') paintLib(true);
   }
   async function enqueue(it) {
     await once('queue:' + it.id, async () => { const r = await post('/api/dj/queue', { id: it.id, title: it.title, author: it.author || it.artist || '' });
-      if (r.ok) { remember(F.q); say('En la cola: ' + (it.song || it.title)); } else say(r.error || 'No pude ponerla en la cola.', true); reload(); });
+      if (r.ok) { remember(F.q); say(tx('En la cola: ') + (it.song || it.title)); } else say(tx(r.error) || tx('No pude ponerla en la cola.'), true); reload(); });
   }
   const lib = h('section', { class: 'djp-lib' }, tabsEl, qBox, scroll);
-  win.append(...(standalone ? [] : [h('button', { class: 'djp-x', type: 'button', title: 'Cerrar (Esc)', 'aria-label': 'Cerrar', onclick: () => api.close() }, ic('x', 18))]), now, lib, tst);
+  win.append(...(standalone ? [] : [h('button', { class: 'djp-x', type: 'button', title: tx('Cerrar (Esc)'), 'aria-label': tx('Cerrar'), onclick: () => api.close() }, ic('x', 18))]), now, lib, tst);
   root.appendChild(win); document.body.appendChild(root);
 
   async function load() {
@@ -185,26 +186,28 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
     const N = (L && L.now) || {};
     const key = N.id + (N.audio ? ':a' : ''); if (!force && key === shownId) return; shownId = key;
     const showVid = vidOn && !N.audio; vidB.hidden = !!N.audio;
-    vidB.replaceChildren(ic(vidOn ? 'image' : 'video', 15), vidOn ? 'Carátula' : 'Vídeo'); vidB.title = vidOn ? 'Ver la carátula' : 'Ver el vídeo de la canción en vivo';
+    vidB.replaceChildren(ic(vidOn ? 'image' : 'video', 15), vidOn ? tx('Carátula') : tx('Vídeo')); vidB.title = vidOn ? tx('Ver la carátula') : tx('Ver el vídeo de la canción en vivo');
     if (N.id) { big.className = 'djp-big' + (showVid ? ' video' : ''); big.replaceChildren(...(showVid ? [vcan] : [cv(N.id)]), vidB); amb.style.backgroundImage = `url("https://i.ytimg.com/vi/${N.id}/hqdefault.jpg")`; }
     else { big.className = 'djp-big empty'; big.replaceChildren(brand()); amb.style.backgroundImage = ''; }
   }
   function paintNow() {
     const N = (L && L.now) || {};
     paintBig();
-    tT.textContent = N.song || N.title || 'Nada sonando todavía'; tA.textContent = N.artist || N.author || (N.id ? '' : 'Busca una canción y dale play');
-    heart.classList.toggle('on', !!N.liked); heart.hidden = !N.id; heart.title = N.liked ? 'Quitar de Mis canciones' : 'Me gusta: a Mis canciones';
+    tT.textContent = N.song || N.title || tx('Nada sonando todavía'); tA.textContent = N.artist || N.author || (N.id ? '' : tx('Busca una canción y dale play'));
+    heart.classList.toggle('on', !!N.liked); heart.hidden = !N.id; heart.title = N.liked ? tx('Quitar de Mis canciones') : tx('Me gusta: a Mis canciones');
     heart.firstChild.setAttribute('fill', N.liked ? 'currentColor' : 'none'); radioB.hidden = !N.id; hate.hidden = !N.id;
-    srcT.textContent = pending ? 'Cambiando de canción…' : N.list && N.list.radio ? `📻 ${N.list.name} · sigue sola` : N.list ? `Tu playlist · ${N.list.name} · ${Math.min(N.list.i, N.list.n)}/${N.list.n}${N.list.shuffle ? ' · aleatorio' : ''}`
-      : N.on === false ? 'En pausa' : N.playing ? 'Sonando' : 'Esperando…';
-    const on = N.on !== false; ppB.replaceChildren(ic(on ? 'pause' : 'play', 26)); ppB.title = on ? 'Pausar' : 'Reproducir'; ppB.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+    srcT.textContent = pending ? tx('Cambiando de canción…') : N.list && N.list.radio ? tx(`📻 ${N.list.name} · sigue sola`) : N.list ? tx(`Tu playlist · ${N.list.name} · ${Math.min(N.list.i, N.list.n)}/${N.list.n}${N.list.shuffle ? ' · aleatorio' : ''}`)
+      : N.on === false ? tx('En pausa') : N.playing ? tx('Sonando') : tx('Esperando…');
+    const on = N.on !== false; ppB.replaceChildren(ic(on ? 'pause' : 'play', 26)); ppB.title = on ? tx('Pausar') : tx('Reproducir'); ppB.setAttribute('aria-label', on ? tx('Pausar') : tx('Reproducir'));
     prevB.disabled = !(L && L.history && L.history.length); nextB.disabled = !!pending;
-    audioB.classList.toggle('on', !!N.audio); audioB.title = N.audio ? 'Solo audio activado: toca para volver al vídeo' : 'Solo audio: no se decodifica vídeo (gasta menos)'; audioB.setAttribute('aria-pressed', String(!!N.audio));
+    audioB.classList.toggle('on', !!N.audio); audioB.title = N.audio ? tx('Solo audio activado: toca para volver al vídeo') : tx('Solo audio: no se decodifica vídeo (gasta menos)'); audioB.setAttribute('aria-pressed', String(!!N.audio));
     const sh = N.shields || {}; shieldEl.hidden = !sh.on;
     if (sh.on) { const n = (sh.blocked || 0) + (sh.redirected || 0) + (N.ads_seen || 0);
-      shieldEl.replaceChildren(ic('shield', 12), h('span', { text: 'Escudos de Brave' + (n ? ' · ' + n + (n === 1 ? ' bloqueo' : ' bloqueos') : ' · activos') }));
-      shieldEl.title = `Bloqueador de anuncios de Brave (${sh.source === 'brave-local' ? 'de tu Brave instalado' : 'listas públicas de Brave'}): ${sh.scriptlets} scriptlets en YouTube, ${sh.rules} reglas de red. Peticiones bloqueadas: ${sh.blocked || 0} · respuestas neutras: ${sh.redirected || 0} · anuncios que aun así aparecieron (silenciados y saltados): ${N.ads_seen || 0}.`; }
-    why.textContent = N.note ? '⚠ ' + N.note : N.queue && N.queue.length ? '⏭ Después: ' + N.queue[0] + (N.queue.length > 1 ? ` (+${N.queue.length - 1})` : '') : N.why ? '♪ ' + N.why : ''; why.title = why.textContent;
+      shieldEl.replaceChildren(ic('shield', 12), h('span', { text: tx('Escudos de Brave') + (n ? ' · ' + n + (n === 1 ? tx(' bloqueo') : tx(' bloqueos')) : tx(' · activos')) }));
+      shieldEl.title = LANG === 'es'
+        ? `Bloqueador de anuncios de Brave (${sh.source === 'brave-local' ? 'de tu Brave instalado' : 'listas públicas de Brave'}): ${sh.scriptlets} scriptlets en YouTube, ${sh.rules} reglas de red. Peticiones bloqueadas: ${sh.blocked || 0} · respuestas neutras: ${sh.redirected || 0} · anuncios que aun así aparecieron (silenciados y saltados): ${N.ads_seen || 0}.`
+        : `Brave's ad blocker (${sh.source === 'brave-local' ? 'from your installed Brave' : "Brave's public lists"}): ${sh.scriptlets} scriptlets on YouTube, ${sh.rules} network rules. Requests blocked: ${sh.blocked || 0} · neutral answers: ${sh.redirected || 0} · ads that still showed up (muted and skipped): ${N.ads_seen || 0}.`; }
+    why.textContent = N.note ? '⚠ ' + tx(N.note) : N.queue && N.queue.length ? tx('⏭ Después: ') + N.queue[0] + (N.queue.length > 1 ? ` (+${N.queue.length - 1})` : '') : N.why ? '♪ ' + tx(N.why) : ''; why.title = why.textContent;
     const hasNext = !!(L && ((L.queue || []).length || (L.list || []).length)); why.classList.toggle('go', hasNext); why.onclick = hasNext ? () => setTab('queue') : null;   // «Después: …» opens the queue
     progress();
   }
@@ -219,22 +222,22 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
 
   /* ── the orders ── */
   async function toggleAudio() { const on = !(L && L.now && L.now.audio);
-    await once('audio', async () => { const r = await post('/api/dj/mode', { audio: on }); if (!r.ok) say(r.error || 'No salió.', true);
-      else say(on ? 'Solo audio: sin vídeo, menos consumo' : 'Vídeo activado'); reload(); }); }
+    await once('audio', async () => { const r = await post('/api/dj/mode', { audio: on }); if (!r.ok) say(tx(r.error) || tx('No salió.'), true);
+      else say(on ? tx('Solo audio: sin vídeo, menos consumo') : tx('Vídeo activado')); reload(); }); }
   async function toggle() { const on = !(L && L.now && L.now.on === false);
-    await once('pp', async () => { const r = await post('/api/dj', { cmd: on ? 'stop' : 'start' }); if (!r.ok) say(r.error || 'No salió.', true); reload(); }); }
+    await once('pp', async () => { const r = await post('/api/dj', { cmd: on ? 'stop' : 'start' }); if (!r.ok) say(tx(r.error) || tx('No salió.'), true); reload(); }); }
   async function skip() { if (pending) return; pending = 'next'; paintNow();
-    await once('next', async () => { const r = await post('/api/dj', { cmd: 'next' }); pending = ''; if (!r.ok) say(r.error || 'No pude cambiarla.', true); reload(); }); pending = ''; }
+    await once('next', async () => { const r = await post('/api/dj', { cmd: 'next' }); pending = ''; if (!r.ok) say(tx(r.error) || tx('No pude cambiarla.'), true); reload(); }); pending = ''; }
   async function play(item) { if (pending) return; pending = item.id; paintNow(); paintLib(true);
     await once('play', async () => { const r = await post('/api/dj/play', { id: item.id, title: item.title }); pending = '';
-      if (!r.ok) say(r.error || 'No pude ponerla.', true); else if (tab === 'find') remember(F.q); reload(); }); pending = ''; }
+      if (!r.ok) say(tx(r.error) || tx('No pude ponerla.'), true); else if (tab === 'find') remember(F.q); reload(); }); pending = ''; }
   async function playList(p, shuffle, from) { if (pending) return; pending = from || 'list'; paintNow(); paintLib(true);
     await once('play', async () => { const r = await post('/api/dj/play', p === 'mine' ? { mine: true, shuffle, from } : { pid: p, shuffle, from }); pending = '';
-      if (!r.ok) say(r.error || 'No pude ponerla.', true); else say(shuffle ? 'En aleatorio ♪' : 'Sonando ♪'); reload(); }); pending = ''; }
+      if (!r.ok) say(tx(r.error) || tx('No pude ponerla.'), true); else say(shuffle ? tx('En aleatorio ♪') : tx('Sonando ♪')); reload(); }); pending = ''; }
   /* RADIO from a song (dj.cjs radio): building it reads YouTube a few times, so it says so first; then it plays and the queue shows it */
-  async function startRadio(it) { if (pending) return; pending = it.id; paintNow(); paintLib(true); say('Armando la radio de «' + (it.song || it.title) + '»…');
+  async function startRadio(it) { if (pending) return; pending = it.id; paintNow(); paintLib(true); say(tx('Armando la radio de «') + (it.song || it.title) + tx('»…'));
     await once('radio', async () => { const r = await post('/api/dj/radio', { id: it.id, title: it.title }); pending = '';
-      if (!r.ok) say(r.error || 'No pude armar la radio.', true); else say('📻 ' + (r.radio || 'Radio') + ' · ' + r.n + ' canciones, y sigue sola'); reload(); }); pending = ''; }
+      if (!r.ok) say(tx(r.error) || tx('No pude armar la radio.'), true); else say('📻 ' + (r.radio || tx('Radio')) + ' · ' + r.n + tx(' canciones, y sigue sola')); reload(); }); pending = ''; }
   /* a ♥: shown at once everywhere, then the DJ's answer */
   async function like(item, on, btnEl) {
     const mark = x => { if (x && x.id === item.id) x.liked = on; };
@@ -246,13 +249,13 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
       paintNow(); paintLib(true); }
     if (btnEl && on) { btnEl.classList.remove('pop'); void btnEl.offsetWidth; btnEl.classList.add('pop'); }
     await once('like:' + item.id, async () => { const r = await post('/api/dj/like', { id: item.id, on, title: item.title });
-      if (!r.ok) say(r.error || 'No salió.', true); else say(on ? 'Añadida a Mis canciones' : 'Quitada de Mis canciones'); reload(); });
+      if (!r.ok) say(tx(r.error) || tx('No salió.'), true); else say(on ? tx('Añadida a Mis canciones') : tx('Quitada de Mis canciones')); reload(); });
   }
 
   async function dislike(item, on) {
     if (on && L && L.now && L.now.id === item.id) { pending = 'next'; paintNow(); }
     await once('dis:' + item.id, async () => { const r = await post('/api/dj/dislike', { id: item.id, on, title: item.title }); pending = '';
-      if (!r.ok) say(r.error || 'No salió.', true); else say(on ? (r.skipped ? 'No volverá a sonar · pasé a otra' : 'No volverá a sonar') : 'Ya puede volver a sonar');
+      if (!r.ok) say(tx(r.error) || tx('No salió.'), true); else say(on ? (r.skipped ? tx('No volverá a sonar · pasé a otra') : tx('No volverá a sonar')) : tx('Ya puede volver a sonar'));
       if (R) R.items = R.items.filter(x => x.id !== item.id); reload(); });
     pending = '';
   }
@@ -267,21 +270,21 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
     let j = null; try { j = await get('/api/dj/feed?page=' + page + (fresh ? '&fresh=1' : '')); } catch (e) {}
     rLoading = false;
     if (j && j.ok) { const seen = new Set(page && R ? R.items.map(x => x.id) : []); R = { page, more: !!j.more, at: j.at, items: (page && R ? R.items : []).concat(j.items.filter(x => !seen.has(x.id))) }; if (fresh) scroll.scrollTop = 0; }
-    else rErr = (j && j.error) || 'YouTube no contestó.';
+    else rErr = tx(j && j.error) || tx('YouTube no contestó.');
     if (tab === 'foryou') paintLib(true);
   }
   /* near the bottom of the list: the next page */
   scroll.addEventListener('scroll', () => { if (tab === 'foryou' && R && R.more && !rLoading && scroll.scrollTop + scroll.clientHeight > scroll.scrollHeight - 420) loadRecs(false); }, { passive: true });
   function forYou(out) {
-    out.push(h('div', { class: 'djp-sec djp-secq' }, h('span', null, 'Para ti · lo parecido a lo que escuchas'),
-      h('button', { class: 'djp-mini', type: 'button', title: 'Recargar: recomendaciones nuevas desde lo que escuchas ahora', disabled: rLoading && !(R && R.items.length), onclick: () => loadRecs(true) }, ic('refresh', 13), rLoading && !(R && R.items.length) ? 'Buscando…' : 'Recargar')));
+    out.push(h('div', { class: 'djp-sec djp-secq' }, h('span', null, tx('Para ti · lo parecido a lo que escuchas')),
+      h('button', { class: 'djp-mini', type: 'button', title: tx('Recargar: recomendaciones nuevas desde lo que escuchas ahora'), disabled: rLoading && !(R && R.items.length), onclick: () => loadRecs(true) }, ic('refresh', 13), rLoading && !(R && R.items.length) ? tx('Buscando…') : tx('Recargar'))));
     const skel = n => Array.from({ length: n }, (_, i) => h('div', { class: 'djp-row djp-sk', style: 'opacity:' + (1 - i * .13) }, h('span', { class: 'n' }), h('div', { class: 'c' }), h('div', { class: 'tt' }, h('i'), h('i')), h('span'), h('span'), h('span')));
     if (!R || (!R.items.length && rLoading)) { if (rLoading || !rErr) { out.push(...skel(7)); return; } }
-    if (!R || !R.items.length) { out.push(empty(rErr ? 'No pude traer recomendaciones' : 'Aún no hay de dónde recomendar', rErr || 'Pon unas canciones (o dales ♥) y aquí salen las parecidas.')); return; }
-    out.push(...R.items.map((it, i) => row(it, i, { queue: true, dis: true, sub: x => [x.artist, x.why].filter(Boolean).join(' · '), meta: x => (x.dur ? mmss(x.dur) : '') })));
+    if (!R || !R.items.length) { out.push(empty(rErr ? tx('No pude traer recomendaciones') : tx('Aún no hay de dónde recomendar'), rErr || tx('Pon unas canciones (o dales ♥) y aquí salen las parecidas.'))); return; }
+    out.push(...R.items.map((it, i) => row(it, i, { queue: true, dis: true, sub: x => [x.artist, tx(x.why)].filter(Boolean).join(' · '), meta: x => (x.dur ? mmss(x.dur) : '') })));
     if (rLoading) out.push(...skel(3));
-    else if (rErr) out.push(h('div', { class: 'djp-qempty' }, rErr + ' ', h('button', { class: 'djp-mini', type: 'button', onclick: () => loadRecs(false) }, 'Reintentar')));
-    else if (!R.more) out.push(h('div', { class: 'djp-qempty' }, 'Eso es todo por ahora. ', h('button', { class: 'djp-mini', type: 'button', onclick: () => loadRecs(true) }, ic('refresh', 13), 'Recargar')));
+    else if (rErr) out.push(h('div', { class: 'djp-qempty' }, rErr + ' ', h('button', { class: 'djp-mini', type: 'button', onclick: () => loadRecs(false) }, tx('Reintentar'))));
+    else if (!R.more) out.push(h('div', { class: 'djp-qempty' }, tx('Eso es todo por ahora. '), h('button', { class: 'djp-mini', type: 'button', onclick: () => loadRecs(true) }, ic('refresh', 13), tx('Recargar'))));
   }
 
   /* ── a window over the window: always centred; Esc or a tap outside closes it ── */
@@ -290,37 +293,37 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   function closeLayer() { if (layer) { layer.remove(); layer = null; win.focus({ preventScroll: true }); } }
   /* a name: create or rename */
   function nameDialog(title, value, okLabel, submit) {
-    const inp = h('input', { class: 'djp-in', maxlength: '40', placeholder: 'Nombre de la playlist', value: value || '' }), err = h('div', { class: 'err' });
+    const inp = h('input', { class: 'djp-in', maxlength: '40', placeholder: tx('Nombre de la playlist'), value: value || '' }), err = h('div', { class: 'err' });
     const ok = h('button', { class: 'djp-btn pri', type: 'button', onclick: () => go() }, okLabel);
-    async function go() { const n = inp.value.trim(); if (!n) { err.textContent = 'Ponle un nombre.'; return; } ok.disabled = true; const r = await submit(n); ok.disabled = false; if (r && !r.ok) err.textContent = r.error || 'No salió.'; }
+    async function go() { const n = inp.value.trim(); if (!n) { err.textContent = tx('Ponle un nombre.'); return; } ok.disabled = true; const r = await submit(n); ok.disabled = false; if (r && !r.ok) err.textContent = tx(r.error) || tx('No salió.'); }
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, title), inp, err, h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, 'Cancelar'), ok)));
+    showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, title), inp, err, h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, tx('Cancelar')), ok)));
   }
-  const create = (then) => nameDialog('Nueva playlist', '', 'Crear', n => once('pl', async () => { const r = await post('/api/dj/playlist', { op: 'create', name: n });
-    if (r.ok) { closeLayer(); if (then) await then(r.playlist); else { tab = 'lists'; pid = r.playlist.id; say('Playlist creada'); } reload(); } return r; }));
+  const create = (then) => nameDialog(tx('Nueva playlist'), '', tx('Crear'), n => once('pl', async () => { const r = await post('/api/dj/playlist', { op: 'create', name: n });
+    if (r.ok) { closeLayer(); if (then) await then(r.playlist); else { tab = 'lists'; pid = r.playlist.id; say(tx('Playlist creada')); } reload(); } return r; }));
   function addTo(item) {
     const lists = (L && L.playlists) || [];
     const put = p => once('add:' + p.id, async () => { const r = await post('/api/dj/playlist', { op: 'add', pid: p.id, id: item.id, title: item.title });
-      if (r.ok) { closeLayer(); say(r.already ? `Ya estaba en «${p.name}»` : `Añadida a «${p.name}»`); reload(); } else say(r.error || 'No salió.', true); return r; });
+      if (r.ok) { closeLayer(); say(r.already ? tx(`Ya estaba en «${p.name}»`) : tx(`Añadida a «${p.name}»`)); reload(); } else say(tx(r.error) || tx('No salió.'), true); return r; });
     const ls = h('div', { class: 'ls' }, ...lists.map(p => { const inIt = p.songs.some(s => s.id === item.id);
-      return h('button', { class: 'li' + (inIt ? ' in' : ''), type: 'button', onclick: () => { if (!inIt) put(p); } }, ic(inIt ? 'check' : 'music', 16), h('span', { text: p.name }), h('small', null, inIt ? 'ya está' : songs(p.n))); }));
-    showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, 'Añadir a una playlist'), h('p', { text: item.song || item.title }),
-      lists.length ? ls : h('p', null, 'Aún no tienes playlists: crea la primera.'),
-      h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, 'Cancelar'),
-        h('button', { class: 'djp-btn pri', type: 'button', onclick: () => create(p => put(p)) }, ic('plus', 15), 'Nueva playlist'))));
+      return h('button', { class: 'li' + (inIt ? ' in' : ''), type: 'button', onclick: () => { if (!inIt) put(p); } }, ic(inIt ? 'check' : 'music', 16), h('span', { text: p.name }), h('small', null, inIt ? tx('ya está') : songs(p.n))); }));
+    showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, tx('Añadir a una playlist')), h('p', { text: item.song || item.title }),
+      lists.length ? ls : h('p', null, tx('Aún no tienes playlists: crea la primera.')),
+      h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, tx('Cancelar')),
+        h('button', { class: 'djp-btn pri', type: 'button', onclick: () => create(p => put(p)) }, ic('plus', 15), tx('Nueva playlist')))));
   }
   function delDialog(p) {
     const ok = h('button', { class: 'djp-btn pri', type: 'button', onclick: () => once('del:' + p.id, async () => { ok.disabled = true; const r = await post('/api/dj/playlist', { op: 'delete', pid: p.id }); ok.disabled = false;
-      if (r.ok) { closeLayer(); pid = null; say('Playlist borrada'); reload(); } else say(r.error || 'No salió.', true); }) }, 'Borrar');
-    showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, '¿Borrar la playlist?'), h('p', { text: `«${p.name}» y su lista de canciones. Las canciones siguen en Mis canciones.` }),
-      h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, 'Cancelar'), ok)));
+      if (r.ok) { closeLayer(); pid = null; say(tx('Playlist borrada')); reload(); } else say(tx(r.error) || tx('No salió.'), true); }) }, tx('Borrar'));
+    showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, tx('¿Borrar la playlist?')), h('p', { text: tx(`«${p.name}» y su lista de canciones. Las canciones siguen en Mis canciones.`) }),
+      h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, tx('Cancelar')), ok)));
   }
 
   /* ── the library's views ── */
   function setTab(t) { tab = t; pid = null; sig = ''; if (t === 'find' && qy.trim() !== F.q) findSoon(true); paintLib(); scroll.scrollTop = 0; }
   function paintTabs() {
     const n = { history: 0, mine: (L && L.likes || []).length, lists: (L && L.playlists || []).length, queue: L ? (L.queue || []).length + (L.list_left || 0) : 0 };
-    const T = [['foryou', 'Para ti'], ['find', 'Buscar'], ['queue', 'Cola'], ['history', 'Historial'], ['mine', 'Mis canciones'], ['lists', 'Playlists']];
+    const T = [['foryou', tx('Para ti')], ['find', tx('Buscar')], ['queue', tx('Cola')], ['history', tx('Historial')], ['mine', tx('Mis canciones')], ['lists', tx('Playlists')]];
     tabsEl.replaceChildren(...T.map(([id, name]) => h('button', { class: 'djp-tab' + (tab === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(tab === id), onclick: () => setTab(id) },
       id === 'find' ? ic('search', 14) : id === 'queue' ? ic('queue', 14) : id === 'foryou' ? ic('spark', 14) : null, name, n[id] ? h('small', null, String(n[id])) : null)));
   }
@@ -332,17 +335,17 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
     /* its ♥ from «Mis canciones», not from the row: a YouTube result or a recommendation never carries `liked` (2026-11-26: he liked
        «Orula» in the player and its row in Buscar stayed without its heart) */
     const liked = likedNow(it);
-    const hb = h('button', { class: 'djp-rb' + (liked ? ' on' : ' hov'), type: 'button', title: liked ? 'Quitar de Mis canciones' : 'Me gusta', 'aria-label': 'Me gusta',
+    const hb = h('button', { class: 'djp-rb' + (liked ? ' on' : ' hov'), type: 'button', title: liked ? tx('Quitar de Mis canciones') : tx('Me gusta'), 'aria-label': tx('Me gusta'),
       onclick: e => { e.stopPropagation(); like(it, !liked, hb); } }, ic('heart', 18, liked));
-    const rb = o.radio && it.id ? h('button', { class: 'djp-rb hov', type: 'button', title: 'Iniciar radio: una lista de canciones parecidas a esta', 'aria-label': 'Iniciar radio', onclick: e => { e.stopPropagation(); startRadio(it); } }, ic('radio', 18)) : null;
-    const xb = o.queue ? h('button', { class: 'djp-rb', type: 'button', title: 'Añadir a la cola (suena después de esta)', 'aria-label': 'Añadir a la cola', onclick: e => { e.stopPropagation(); enqueue(it); } }, ic('queue', 18))
-      : o.remove ? h('button', { class: 'djp-rb hov', type: 'button', title: o.removeTitle || 'Quitar de esta playlist', 'aria-label': o.removeTitle || 'Quitar de esta playlist', onclick: e => { e.stopPropagation(); o.remove(it); } }, ic('minus', 18))
-      : h('button', { class: 'djp-rb hov', type: 'button', title: 'Añadir a una playlist', 'aria-label': 'Añadir a una playlist', onclick: e => { e.stopPropagation(); addTo(it); } }, ic('plus', 18));
-    return h('div', { class: 'djp-row' + (cur ? ' cur' : ''), role: 'button', tabindex: '0', title: 'Ponerla', onclick: () => (o.play ? o.play(it) : play(it)),
+    const rb = o.radio && it.id ? h('button', { class: 'djp-rb hov', type: 'button', title: tx('Iniciar radio: una lista de canciones parecidas a esta'), 'aria-label': tx('Iniciar radio'), onclick: e => { e.stopPropagation(); startRadio(it); } }, ic('radio', 18)) : null;
+    const xb = o.queue ? h('button', { class: 'djp-rb', type: 'button', title: tx('Añadir a la cola (suena después de esta)'), 'aria-label': tx('Añadir a la cola'), onclick: e => { e.stopPropagation(); enqueue(it); } }, ic('queue', 18))
+      : o.remove ? h('button', { class: 'djp-rb hov', type: 'button', title: o.removeTitle || tx('Quitar de esta playlist'), 'aria-label': o.removeTitle || tx('Quitar de esta playlist'), onclick: e => { e.stopPropagation(); o.remove(it); } }, ic('minus', 18))
+      : h('button', { class: 'djp-rb hov', type: 'button', title: tx('Añadir a una playlist'), 'aria-label': tx('Añadir a una playlist'), onclick: e => { e.stopPropagation(); addTo(it); } }, ic('plus', 18));
+    return h('div', { class: 'djp-row' + (cur ? ' cur' : ''), role: 'button', tabindex: '0', title: tx('Ponerla'), onclick: () => (o.play ? o.play(it) : play(it)),
       onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); (o.play ? o.play(it) : play(it)); } } },
       h('span', { class: 'n' }, lead), h('div', { class: 'c' }, cv(it.id), h('span', { class: 'pl' }, ic('play', 18))),
-      h('div', { class: 'tt' }, h('b', { text: it.song || it.title }), h('span', { text: o.sub ? o.sub(it) : it.artist || '' })),
-      h('span', { class: 'm' }, o.meta ? o.meta(it) : '', o.dis ? h('button', { class: 'djp-rb hov djp-addq', type: 'button', title: 'No me gusta (no vuelve a salir)', 'aria-label': 'No me gusta', onclick: e => { e.stopPropagation(); dislike(it, true); } }, ic('down1', 17)) : null, o.addq && it.id ? h('button', { class: 'djp-rb hov djp-addq', type: 'button', title: 'A la cola (suena después de lo que ya está en ella)', 'aria-label': 'Añadir a la cola',
+      h('div', { class: 'tt' }, h('b', { text: it.song || it.title }), h('span', { text: o.sub ? o.sub(it) : tx(it.artist) || '' })),
+      h('span', { class: 'm' }, o.meta ? o.meta(it) : '', o.dis ? h('button', { class: 'djp-rb hov djp-addq', type: 'button', title: tx('No me gusta (no vuelve a salir)'), 'aria-label': tx('No me gusta'), onclick: e => { e.stopPropagation(); dislike(it, true); } }, ic('down1', 17)) : null, o.addq && it.id ? h('button', { class: 'djp-rb hov djp-addq', type: 'button', title: tx('A la cola (suena después de lo que ya está en ella)'), 'aria-label': tx('Añadir a la cola'),
         onclick: e => { e.stopPropagation(); enqueue(it); } }, ic('queue', 17)) : null, rb), hb, xb);
   }
 
@@ -351,26 +354,26 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
      playlist that plays (✕ skips one this time only; a tap plays from there), then where the songs after those come from.
      Every edit is one request (dj.cjs /api/dj/queue/edit) and the list follows the server's answer. ── */
   const qEdit = (key, body, okMsg) => once('qe:' + key, async () => { const r = await post('/api/dj/queue/edit', body);
-    if (!r.ok) say(r.error || 'No salió.', true); else if (okMsg) say(okMsg); reload(); });
+    if (!r.ok) say(tx(r.error) || tx('No salió.'), true); else if (okMsg) say(okMsg); reload(); });
   let dragQ = null;
   function qrow(it, i, o) {
     const N = (L && L.now) || {}, wait = pending && pending === (it.qid || it.id);
     const btnI = (name, title, fn, cls = '') => h('button', { class: 'djp-rb ' + cls, type: 'button', title, 'aria-label': title, onclick: e => { e.stopPropagation(); fn(); } }, ic(name, 16));
     const acts = h('div', { class: 'djp-qacts' }, ...(o.kind === 'q' ? [
-      i > 0 ? btnI('top', 'Que suene la siguiente', () => qEdit(it.qid, { op: 'top', qid: it.qid }, 'Será la siguiente')) : null,
-      btnI('up', 'Subir', () => qEdit(it.qid, { op: 'move', qid: it.qid, to: i - 1 }), i > 0 ? '' : 'dis'),
-      btnI('down', 'Bajar', () => qEdit(it.qid, { op: 'move', qid: it.qid, to: i + 1 }), i < o.n - 1 ? '' : 'dis'),
-      btnI('x', 'Quitar de la cola', () => qEdit(it.qid, { op: 'remove', qid: it.qid }, 'Quitada de la cola'))]
-      : [btnI('x', 'Saltarla esta vez (sigue en tu playlist)', () => qEdit('l' + it.li, { op: 'list_skip', li: it.li }, 'La saltará esta vez'))]));
+      i > 0 ? btnI('top', tx('Que suene la siguiente'), () => qEdit(it.qid, { op: 'top', qid: it.qid }, tx('Será la siguiente'))) : null,
+      btnI('up', tx('Subir'), () => qEdit(it.qid, { op: 'move', qid: it.qid, to: i - 1 }), i > 0 ? '' : 'dis'),
+      btnI('down', tx('Bajar'), () => qEdit(it.qid, { op: 'move', qid: it.qid, to: i + 1 }), i < o.n - 1 ? '' : 'dis'),
+      btnI('x', tx('Quitar de la cola'), () => qEdit(it.qid, { op: 'remove', qid: it.qid }, tx('Quitada de la cola')))]
+      : [btnI('x', tx('Saltarla esta vez (sigue en tu playlist)'), () => qEdit('l' + it.li, { op: 'list_skip', li: it.li }, tx('La saltará esta vez')))]));
     const playIt = () => { if (pending) return; pending = it.qid || it.id; paintLib(true);
       const body = o.kind === 'q' ? { op: 'play', qid: it.qid } : { op: 'list_play', li: it.li };
-      once('qplay', async () => { const r = await post('/api/dj/queue/edit', body); pending = ''; if (!r.ok) say(r.error || 'No pude ponerla.', true); reload(); }); };
-    const el = h('div', { class: 'djp-row djp-qrow' + (o.kind === 'q' ? ' drag' : ''), role: 'button', tabindex: '0', title: 'Ponerla ya', onclick: playIt,
+      once('qplay', async () => { const r = await post('/api/dj/queue/edit', body); pending = ''; if (!r.ok) say(tx(r.error) || tx('No pude ponerla.'), true); reload(); }); };
+    const el = h('div', { class: 'djp-row djp-qrow' + (o.kind === 'q' ? ' drag' : ''), role: 'button', tabindex: '0', title: tx('Ponerla ya'), onclick: playIt,
       onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); playIt(); } } },
-      h('span', { class: 'n' }, o.kind === 'q' ? h('span', { class: 'grip', title: 'Arrastra para cambiarla de sitio' }, ic('grip', 16)) : null,
+      h('span', { class: 'n' }, o.kind === 'q' ? h('span', { class: 'grip', title: tx('Arrastra para cambiarla de sitio') }, ic('grip', 16)) : null,
         wait ? h('span', { class: 'djp-eq still' }, h('i'), h('i'), h('i')) : h('span', { class: 'num' }, String(i + 1))),
       it.search ? h('div', { class: 'c yt' }, ic('search', 18)) : h('div', { class: 'c' }, cv(it.id), h('span', { class: 'pl' }, ic('play', 18))),
-      h('div', { class: 'tt' }, h('b', { text: it.song || it.title }), h('span', { text: it.artist || '' })), acts);
+      h('div', { class: 'tt' }, h('b', { text: it.song || it.title }), h('span', { text: tx(it.artist) || '' })), acts);
     if (o.kind === 'q') {   /* drag to reorder */
       el.draggable = true;
       el.addEventListener('dragstart', e => { dragQ = { qid: it.qid, i }; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.qid); });
@@ -385,17 +388,17 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
   }
   function queueView(out) {
     const N = L.now || {}, Q = L.queue || [], LS = L.list || [];
-    if (N.id) out.push(h('div', { class: 'djp-sec' }, 'Sonando ahora'), row({ id: N.id, title: N.title, song: N.song, artist: N.artist || N.author, liked: N.liked, now: true }, 0, { meta: () => 'Ahora' }));
-    out.push(h('div', { class: 'djp-sec djp-secq' }, h('span', null, `En tu cola · ${Q.length}`),
-      Q.length > 1 ? h('button', { class: 'djp-mini', type: 'button', onclick: () => showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, '¿Vaciar la cola?'), h('p', null, `Se quitan las ${Q.length} canciones que esperan. La que suena sigue.`),
-        h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, 'Cancelar'),
-          h('button', { class: 'djp-btn pri', type: 'button', onclick: () => { closeLayer(); qEdit('clear', { op: 'clear' }, 'Cola vacía'); } }, 'Vaciar')))) }, ic('trash', 13), 'Vaciar') : null));
-    if (!Q.length) out.push(h('div', { class: 'djp-qempty' }, 'Nada en tu cola. Añade canciones con ', ic('queue', 14), ' desde Buscar, el Historial, Mis canciones o una playlist.'));
+    if (N.id) out.push(h('div', { class: 'djp-sec' }, tx('Sonando ahora')), row({ id: N.id, title: N.title, song: N.song, artist: N.artist || N.author, liked: N.liked, now: true }, 0, { meta: () => tx('Ahora') }));
+    out.push(h('div', { class: 'djp-sec djp-secq' }, h('span', null, tx(`En tu cola · ${Q.length}`)),
+      Q.length > 1 ? h('button', { class: 'djp-mini', type: 'button', onclick: () => showLayer(h('div', { class: 'djp-dlg' }, h('h4', null, tx('¿Vaciar la cola?')), h('p', null, tx(`Se quitan las ${Q.length} canciones que esperan. La que suena sigue.`)),
+        h('div', { class: 'row' }, h('button', { class: 'djp-btn', type: 'button', onclick: closeLayer }, tx('Cancelar')),
+          h('button', { class: 'djp-btn pri', type: 'button', onclick: () => { closeLayer(); qEdit('clear', { op: 'clear' }, tx('Cola vacía')); } }, tx('Vaciar'))))) }, ic('trash', 13), tx('Vaciar')) : null));
+    if (!Q.length) out.push(h('div', { class: 'djp-qempty' }, tx('Nada en tu cola. Añade canciones con '), ic('queue', 14), tx(' desde Buscar, el Historial, Mis canciones o una playlist.')));
     else out.push(...Q.map((it, i) => qrow(it, i, { kind: 'q', n: Q.length })));
-    if (LS.length) out.push(h('div', { class: 'djp-sec djp-secq' }, h('span', null, `Después, de tu playlist «${L.list_name}» · ${L.list_left}`),
-        h('button', { class: 'djp-mini', type: 'button', title: 'Deja de seguir la playlist; vuelve a tu ambiente', onclick: () => qEdit('lstop', { op: 'list_stop' }, 'Ya no sigue la playlist') }, ic('x', 13), 'Dejar la playlist')),
+    if (LS.length) out.push(h('div', { class: 'djp-sec djp-secq' }, h('span', null, tx(`Después, de tu playlist «${L.list_name}» · ${L.list_left}`)),
+        h('button', { class: 'djp-mini', type: 'button', title: tx('Deja de seguir la playlist; vuelve a tu ambiente'), onclick: () => qEdit('lstop', { op: 'list_stop' }, tx('Ya no sigue la playlist')) }, ic('x', 13), tx('Dejar la playlist'))),
       ...LS.map((it, i) => qrow(it, i, { kind: 'l' })));
-    if (L.after) out.push(h('div', { class: 'djp-after' }, ic('music', 15), h('span', { text: L.after })));
+    if (L.after) out.push(h('div', { class: 'djp-after' }, ic('music', 15), h('span', { text: tx(L.after) })));
   }
   function mosaic(list, liked) {
     if (liked) return h('div', { class: 'djp-mosaic liked' }, ic('heart', 34, true));
@@ -414,7 +417,7 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
     if (!force && s === sig) return; sig = s;
     paintTabs();
     const cur = tab === 'lists' && pid ? L.playlists.find(x => x.id === pid) : null;
-    qIn.placeholder = tab === 'find' ? '¿Qué quieres escuchar? Canción, artista o un trozo de la letra' : tab === 'history' ? 'Buscar en el historial' : tab === 'mine' ? 'Buscar en Mis canciones' : cur ? `Buscar en «${cur.name}»` : 'Buscar playlists o canciones';
+    qIn.placeholder = tab === 'find' ? tx('¿Qué quieres escuchar? Canción, artista o un trozo de la letra') : tab === 'history' ? tx('Buscar en el historial') : tab === 'mine' ? tx('Buscar en Mis canciones') : cur ? tx(`Buscar en «${cur.name}»`) : tx('Buscar playlists o canciones');
     qBox.classList.toggle('big', tab === 'find'); qBox.hidden = tab === 'queue' || tab === 'foryou';   // the queue and the feed: no filter over them
     if (tab === 'foryou' && !R && !rLoading && !rErr) setTimeout(() => loadRecs(false), 0);
     const keep = qy !== qyShown ? 0 : scroll.scrollTop, out = []; qyShown = qy;
@@ -422,11 +425,11 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
     const ok = matcher(qy), q = qy.trim(), pick = list => list.map((it, i) => [it, i]).filter(([it]) => ok(it));
     const listHas = p => ok({ name: p.name }) || p.songs.some(ok);
     function none() {
-      const where = [['history', 'Historial', L.history.filter(ok).length], ['mine', 'Mis canciones', L.likes.filter(ok).length], ['lists', 'Playlists', L.playlists.filter(listHas).length]].filter(w => w[2] && w[0] !== tab);
-      const els = [empty(`Nada coincide con «${q}»`, where.length ? 'Pero sí está en tu biblioteca:' : 'No está en tu historial, ni en tus canciones, ni en tus playlists.')];
+      const where = [['history', tx('Historial'), L.history.filter(ok).length], ['mine', tx('Mis canciones'), L.likes.filter(ok).length], ['lists', tx('Playlists'), L.playlists.filter(listHas).length]].filter(w => w[2] && w[0] !== tab);
+      const els = [empty(tx(`Nada coincide con «${q}»`), where.length ? tx('Pero sí está en tu biblioteca:') : tx('No está en tu historial, ni en tus canciones, ni en tus playlists.'))];
       if (where.length) els.push(h('div', { class: 'djp-acts', style: 'justify-content:center;margin-top:-22px;margin-bottom:12px' }, ...where.map(([id, name, n]) => h('button', { class: 'djp-btn', type: 'button', onclick: () => setTab(id) }, `${name} · ${n}`))));
-      else if (q.length >= 2) els.push(h('div', { class: 'djp-row djp-yt', role: 'button', tabindex: '0', title: 'Lo busca en YouTube, en la pestaña Buscar', onclick: () => setTab('find'), onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); setTab('find'); } } },
-        h('span', { class: 'n' }), h('div', { class: 'c yt' }, ic('yt', 22, true)), h('div', { class: 'tt' }, h('b', { text: `Buscar «${q}» en YouTube` }), h('span', null, 'Solo canciones: nunca mixes ni recopilaciones')),
+      else if (q.length >= 2) els.push(h('div', { class: 'djp-row djp-yt', role: 'button', tabindex: '0', title: tx('Lo busca en YouTube, en la pestaña Buscar'), onclick: () => setTab('find'), onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); setTab('find'); } } },
+        h('span', { class: 'n' }), h('div', { class: 'c yt' }, ic('yt', 22, true)), h('div', { class: 'tt' }, h('b', { text: tx(`Buscar «${q}» en YouTube`) }), h('span', null, tx('Solo canciones: nunca mixes ni recopilaciones'))),
         h('span'), h('span'), h('span')));
       return els;
     }
@@ -436,61 +439,61 @@ export function createDjPlayer({ changed, onClose, standalone = false, desktop =
       const items = F.raw || [], lk = [];
       if (!q) {
         const rec = recent();
-        out.push(h('div', { class: 'djp-hero' }, h('div', { class: 'ic' }, ic('search', 30)), h('b', null, '¿Qué quieres escuchar?'),
-          h('p', null, 'Escribe la canción, el artista o un trozo de la letra. Se busca tal cual en YouTube y suena sin cortar la música: solo canciones, nunca mixes.'),
-          rec.length ? h('div', { class: 'djp-chips' }, h('small', null, 'Lo último que buscaste'), ...rec.map(x => h('button', { class: 'djp-chip', type: 'button', onclick: () => { setQuery(x); findSoon(true); qIn.focus(); } }, ic('clock', 13), h('span', { text: x })))) : null));
+        out.push(h('div', { class: 'djp-hero' }, h('div', { class: 'ic' }, ic('search', 30)), h('b', null, tx('¿Qué quieres escuchar?')),
+          h('p', null, tx('Escribe la canción, el artista o un trozo de la letra. Se busca tal cual en YouTube y suena sin cortar la música: solo canciones, nunca mixes.')),
+          rec.length ? h('div', { class: 'djp-chips' }, h('small', null, tx('Lo último que buscaste')), ...rec.map(x => h('button', { class: 'djp-chip', type: 'button', onclick: () => { setQuery(x); findSoon(true); qIn.focus(); } }, ic('clock', 13), h('span', { text: x })))) : null));
       } else {
         /* first what he already has (his songs, his history), then YouTube */
         for (const x of [...L.likes, ...L.history]) if (ok(x) && !lk.some(y => y.id === x.id) && lk.length < 3) lk.push(x);
-        if (lk.length) out.push(h('div', { class: 'djp-sec' }, 'En tu biblioteca'), ...lk.map((it, i) => row(it, i, { addq: true, meta: x => (x.liked_at ? '♥' : '') })));
-        out.push(h('div', { class: 'djp-sec' }, 'En YouTube',
-          F.loading ? h('span', { class: 'djp-ai' }, h('i', { class: 'djp-spin' }), 'Buscando…') : null));
+        if (lk.length) out.push(h('div', { class: 'djp-sec' }, tx('En tu biblioteca')), ...lk.map((it, i) => row(it, i, { addq: true, meta: x => (x.liked_at ? '♥' : '') })));
+        out.push(h('div', { class: 'djp-sec' }, tx('En YouTube'),
+          F.loading ? h('span', { class: 'djp-ai' }, h('i', { class: 'djp-spin' }), tx('Buscando…')) : null));
         if (!items.length && F.loading) out.push(...Array.from({ length: 6 }, (_, i) => h('div', { class: 'djp-row djp-sk', style: `opacity:${1 - i * .13}` },
           h('span', { class: 'n' }), h('div', { class: 'c' }), h('div', { class: 'tt' }, h('i'), h('i')), h('span'), h('span'), h('span'))));
-        else if (!items.length) out.push(empty(`No encontré «${q}» como canción`, F.err ? F.err : 'Prueba con el título y el artista. Nunca pone mixes, recopilaciones ni nada de más de 8 minutos.'));
+        else if (!items.length) out.push(empty(tx(`No encontré «${q}» como canción`), F.err ? F.err : tx('Prueba con el título y el artista. Nunca pone mixes, recopilaciones ni nada de más de 8 minutos.')));
         else out.push(...items.map((it, i) => row(it, i, { meta: x => (x.dur ? mmss(x.dur) : ''), queue: true })));
       }
     } else if (tab === 'history') {
       const list = (N.id ? [{ id: N.id, title: N.title, song: N.song, artist: N.artist || N.author, liked: N.liked, at: N.at, now: true }] : []).concat(L.history), hits = pick(list);
-      if (!list.length && !q) out.push(empty('Nada ha sonado todavía', 'Lo que ponga el DJ aparece aquí: dale ♥ a las que te gusten.'));
+      if (!list.length && !q) out.push(empty(tx('Nada ha sonado todavía'), tx('Lo que ponga el DJ aparece aquí: dale ♥ a las que te gusten.')));
       else if (!hits.length) out.push(...none());
-      else out.push(...hits.map(([it, i]) => row(it, i, { addq: !it.now, meta: x => (x.now ? 'Ahora' : (dayOf(x.at) === 'Hoy' ? '' : dayOf(x.at) + ' ') + hhmm(x.at)) })));
+      else out.push(...hits.map(([it, i]) => row(it, i, { addq: !it.now, meta: x => (x.now ? tx('Ahora') : (dayOf(x.at) === tx('Hoy') ? '' : dayOf(x.at) + ' ') + hhmm(x.at)) })));
       /* the ones he said no to: here, to take one back */
-      const ds = (L.dislikes || []).filter(ok); if (ds.length && !q) out.push(h('div', { class: 'djp-sec' }, `No me gusta · ${ds.length}`),
-        ...ds.map((it, i) => row(it, i, { meta: () => 'No suena', remove: x => dislike(x, false), removeTitle: 'Deshacer: que pueda volver a sonar' })));
+      const ds = (L.dislikes || []).filter(ok); if (ds.length && !q) out.push(h('div', { class: 'djp-sec' }, tx(`No me gusta · ${ds.length}`)),
+        ...ds.map((it, i) => row(it, i, { meta: () => tx('No suena'), remove: x => dislike(x, false), removeTitle: tx('Deshacer: que pueda volver a sonar') })));
     } else if (tab === 'mine') {
       const n = L.likes.length;
-      out.push(h('div', { class: 'djp-head' }, mosaic([], true), h('div', { class: 'ht' }, h('small', null, 'Playlist'), h('h3', null, 'Mis canciones'), h('div', { class: 'hs' }, songs(n)),
-        h('div', { class: 'djp-acts' }, h('button', { class: 'djp-btn pri', type: 'button', disabled: !n, onclick: () => playList('mine', false) }, ic('play', 15), 'Reproducir'),
-          h('button', { class: 'djp-btn', type: 'button', disabled: !n, onclick: () => playList('mine', true) }, ic('shuffle', 15), 'Aleatorio')))));
+      out.push(h('div', { class: 'djp-head' }, mosaic([], true), h('div', { class: 'ht' }, h('small', null, tx('Playlist')), h('h3', null, tx('Mis canciones')), h('div', { class: 'hs' }, songs(n)),
+        h('div', { class: 'djp-acts' }, h('button', { class: 'djp-btn pri', type: 'button', disabled: !n, onclick: () => playList('mine', false) }, ic('play', 15), tx('Reproducir')),
+          h('button', { class: 'djp-btn', type: 'button', disabled: !n, onclick: () => playList('mine', true) }, ic('shuffle', 15), tx('Aleatorio'))))));
       const hits = pick(L.likes);
-      if (!n && !q) out.push(empty('Aún no te gusta ninguna', 'Dale ♥ a una canción del historial (o a la que suena) y se guarda aquí.'));
+      if (!n && !q) out.push(empty(tx('Aún no te gusta ninguna'), tx('Dale ♥ a una canción del historial (o a la que suena) y se guarda aquí.')));
       else if (!hits.length) out.push(...none());
       else out.push(...hits.map(([it, i]) => row(it, i, { addq: true, radio: true, meta: x => dayOf(x.liked_at), play: x => playList('mine', false, x.id) })));
     } else if (tab === 'lists' && pid) {
       const p = L.playlists.find(x => x.id === pid);
       if (!p) { pid = null; return paintLib(true); }
-      const remove = it => once('rm:' + it.id, async () => { const r = await post('/api/dj/playlist', { op: 'remove', pid: p.id, id: it.id }); if (r.ok) say('Quitada de «' + p.name + '»'); else say(r.error || 'No salió.', true); reload(); });
-      out.push(h('button', { class: 'djp-back', type: 'button', onclick: () => { pid = null; sig = ''; paintLib(); } }, ic('back', 15), 'Playlists'),
-        h('div', { class: 'djp-head' }, mosaic(p.songs), h('div', { class: 'ht' }, h('small', null, 'Playlist'), h('h3', { text: p.name }), h('div', { class: 'hs' }, songs(p.n)),
-          h('div', { class: 'djp-acts' }, h('button', { class: 'djp-btn pri', type: 'button', disabled: !p.n, onclick: () => playList(p.id, false) }, ic('play', 15), 'Reproducir'),
-            h('button', { class: 'djp-btn', type: 'button', disabled: !p.n, onclick: () => playList(p.id, true) }, ic('shuffle', 15), 'Aleatorio'),
-            h('button', { class: 'djp-btn', type: 'button', title: 'Renombrar', onclick: () => nameDialog('Renombrar playlist', p.name, 'Guardar', n => once('pl', async () => {
-              const r = await post('/api/dj/playlist', { op: 'rename', pid: p.id, name: n }); if (r.ok) { closeLayer(); say('Renombrada'); reload(); } return r; })) }, ic('edit', 15), 'Renombrar'),
-            h('button', { class: 'djp-btn danger', type: 'button', title: 'Borrar la playlist', onclick: () => delDialog(p) }, ic('trash', 15), 'Borrar')))));
+      const remove = it => once('rm:' + it.id, async () => { const r = await post('/api/dj/playlist', { op: 'remove', pid: p.id, id: it.id }); if (r.ok) say(tx('Quitada de «') + p.name + tx('»')); else say(tx(r.error) || tx('No salió.'), true); reload(); });
+      out.push(h('button', { class: 'djp-back', type: 'button', onclick: () => { pid = null; sig = ''; paintLib(); } }, ic('back', 15), tx('Playlists')),
+        h('div', { class: 'djp-head' }, mosaic(p.songs), h('div', { class: 'ht' }, h('small', null, tx('Playlist')), h('h3', { text: p.name }), h('div', { class: 'hs' }, songs(p.n)),
+          h('div', { class: 'djp-acts' }, h('button', { class: 'djp-btn pri', type: 'button', disabled: !p.n, onclick: () => playList(p.id, false) }, ic('play', 15), tx('Reproducir')),
+            h('button', { class: 'djp-btn', type: 'button', disabled: !p.n, onclick: () => playList(p.id, true) }, ic('shuffle', 15), tx('Aleatorio')),
+            h('button', { class: 'djp-btn', type: 'button', title: tx('Renombrar'), onclick: () => nameDialog(tx('Renombrar playlist'), p.name, tx('Guardar'), n => once('pl', async () => {
+              const r = await post('/api/dj/playlist', { op: 'rename', pid: p.id, name: n }); if (r.ok) { closeLayer(); say('Renombrada'); reload(); } return r; })) }, ic('edit', 15), tx('Renombrar')),
+            h('button', { class: 'djp-btn danger', type: 'button', title: tx('Borrar la playlist'), onclick: () => delDialog(p) }, ic('trash', 15), tx('Borrar'))))));
       const hits = pick(p.songs);
-      if (!p.n && !q) out.push(empty('Está vacía', 'En el historial o en Mis canciones, toca + en una canción para añadirla aquí.'));
+      if (!p.n && !q) out.push(empty(tx('Está vacía'), tx('En el historial o en Mis canciones, toca + en una canción para añadirla aquí.')));
       else if (!hits.length) out.push(...none());
       else out.push(...hits.map(([it, i]) => row(it, i, { remove, addq: true, play: x => playList(p.id, false, x.id) })));
     } else {
       /* searching here: the playlists whose name or songs match, each saying how many of its songs do */
-      const mineHits = L.likes.filter(ok).length, showMine = !q || ok({ name: 'Mis canciones' }) || mineHits, lists = L.playlists.filter(p => !q || listHas(p));
-      const cnt = (p, all) => (q && !ok({ name: p.name || 'Mis canciones' }) ? `${p.songs ? p.songs.filter(ok).length : mineHits} de ${songs(all)}` : songs(all));
+      const mineHits = L.likes.filter(ok).length, showMine = !q || ok({ name: tx('Mis canciones') }) || mineHits, lists = L.playlists.filter(p => !q || listHas(p));
+      const cnt = (p, all) => (q && !ok({ name: p.name || tx('Mis canciones') }) ? `${p.songs ? p.songs.filter(ok).length : mineHits} ${LANG === 'es' ? 'de' : 'of'} ${songs(all)}` : songs(all));
       if (q && !showMine && !lists.length) out.push(...none());
       else out.push(h('div', { class: 'djp-grid' },
-        showMine ? h('button', { class: 'djp-card', type: 'button', onclick: () => setTab('mine') }, mosaic([], true), h('b', null, 'Mis canciones'), h('span', null, cnt({}, L.likes.length))) : null,
+        showMine ? h('button', { class: 'djp-card', type: 'button', onclick: () => setTab('mine') }, mosaic([], true), h('b', null, tx('Mis canciones')), h('span', null, cnt({}, L.likes.length))) : null,
         ...lists.map(p => h('button', { class: 'djp-card', type: 'button', onclick: () => { pid = p.id; sig = ''; paintLib(); scroll.scrollTop = 0; } }, mosaic(p.songs), h('b', { text: p.name }), h('span', null, cnt(p, p.n)))),
-        q ? null : h('button', { class: 'djp-card new', type: 'button', onclick: () => create() }, h('div', null, ic('plus', 30), h('div', { style: 'margin-top:8px;font-weight:800' }, 'Nueva playlist')))));
+        q ? null : h('button', { class: 'djp-card new', type: 'button', onclick: () => create() }, h('div', null, ic('plus', 30), h('div', { style: 'margin-top:8px;font-weight:800' }, tx('Nueva playlist'))))));
     }
     scroll.replaceChildren(...out); scroll.scrollTop = keep;
   }

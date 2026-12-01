@@ -14,6 +14,8 @@
 <body>
   <script type="module">
     import { createDjPlayer } from './player.js';
+    import { LANG } from './i18n.js';
+    document.documentElement.lang = LANG;
     const desktop = new URLSearchParams(location.search).has('desktop');
     if (desktop) document.documentElement.classList.add('desktop');
     const djp = createDjPlayer({ standalone: true, desktop });

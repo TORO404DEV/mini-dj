@@ -7,7 +7,7 @@
 **A desktop music player for YouTube that plays _songs_ — never hour-long mixes.**<br>
 Likes, playlists, song radio, a «for you» feed and an editable queue, with **Brave's ad blocker** built in and a **solo-audio** mode that cuts CPU by 70 %. Windows, macOS and Linux.
 
-[![Latest release](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=ff2d95&label=release)](https://github.com/TORO404DEV/mini-dj/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=1fdf64&label=release)](https://github.com/TORO404DEV/mini-dj/releases/latest)
 [![CI](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml/badge.svg)](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/github/downloads/TORO404DEV/mini-dj/total?color=6c5ce7)](https://github.com/TORO404DEV/mini-dj/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
@@ -75,13 +75,14 @@ node server.cjs                    # or in your browser, no npm install needed (
 | ✨ **For you** | An infinite feed of songs like the ones you play and like, «because you listened to…», refreshable, and no AI. |
 | 🔎 **Search** | Any song on YouTube, with its cover and length. Your own library comes first. |
 | 📜 **Editable queue** | Drag to reorder, play next, remove or play now. You also see what is left of the playlist that is playing. |
-| ❤️ **Likes & 👎 dislikes** | Liked songs go to «Mis canciones». A disliked song never comes back by itself. |
+| ❤️ **Likes & 👎 dislikes** | Liked songs go to «My songs». A disliked song never comes back by itself. |
 | 🗂️ **Playlists** | Create, rename and delete playlists, and add or remove songs. Play them in order or shuffled. |
 | 🎬 **Live video** | Turn the cover into the song's video, streamed from the player. |
 | 🎧 **Solo audio** | No video decoded: the player is hidden, YouTube drops to 144p unseen, and cached songs play through an `<audio>` element. |
 | 💾 **Offline favourites** | With [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg on your PATH, every liked song is cached once and plays from disk, so it never stalls. |
 | ⌨️ **CLI & HTTP API** | `djctl play "…"`, `djctl next` and more, for scripts, hotkeys, bots or AI agents. |
 | ⏯️ **Media keys** | Play/pause and next from your keyboard, even when the window is in the background. |
+| 🌍 **Your language** | English or Spanish, picked from your system on its own. YouTube's language, country and first vibe follow it too. |
 
 ## 📸 Screenshots
 
@@ -175,8 +176,8 @@ node bin/djctl.cjs audio on | audio off
 | `MINIDJ_BROWSER` | Path to Brave / Chrome / Edge / Chromium | found by itself |
 | `MINIDJ_BROWSER_ARGS` | Extra flags for that browser, e.g. `--mute-audio` | — |
 | `MINIDJ_YTDLP` · `MINIDJ_FFMPEG` | Paths to yt-dlp / ffmpeg (offline favourites) | on the PATH |
-| `MINIDJ_VIBE` | What plays when nothing is queued | `pop latino actual` |
-| `MINIDJ_HL` · `MINIDJ_GL` | YouTube's language and country for searches | `es` · `MX` |
+| `MINIDJ_VIBE` | What plays when nothing is queued | `pop hits` (Spanish systems: `pop latino actual`) |
+| `MINIDJ_HL` · `MINIDJ_GL` | YouTube's language and country for searches | your system's (e.g. `en` · `US`) |
 | `MINIDJ_SHIELDS` | Ad blocker: `auto` (local Brave, else public sources) · `local` · `public` · `off` | `auto` |
 | `MINIDJ_KEEP_PLAYING` | `1` = keep playing with no page open | off (pauses ~2 min after the last page closes) |
 | `MINIDJ_NO_OPEN` | `1` = do not open the page on start | off |
@@ -247,8 +248,8 @@ Not yet. It listens on <code>127.0.0.1</code> only and answers only to <code>loc
 </details>
 
 <details>
-<summary><b>The interface is in Spanish.</b></summary>
-For now. Translations are welcome: the strings live in <code>public/player.js</code>.
+<summary><b>Which languages does it speak?</b></summary>
+English and Spanish, chosen from your system's languages. Add <code>?lang=en</code> or <code>?lang=es</code> to force one. Another language is a welcome first contribution: the texts live in <code>public/i18n.js</code>.
 </details>
 
 <details>

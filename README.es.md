@@ -7,7 +7,7 @@
 **Un reproductor de música de escritorio para YouTube que pone _canciones_, nunca mixes de una hora.**<br>
 Me gusta, playlists, radio por canción, un feed «Para ti» y una cola editable, con **el bloqueador de anuncios de Brave** integrado y un modo **solo audio** que gasta un 70 % menos de CPU. Windows, macOS y Linux.
 
-[![Última versión](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=ff2d95&label=versi%C3%B3n)](https://github.com/TORO404DEV/mini-dj/releases/latest)
+[![Última versión](https://img.shields.io/github/v/release/TORO404DEV/mini-dj?color=1fdf64&label=versi%C3%B3n)](https://github.com/TORO404DEV/mini-dj/releases/latest)
 [![CI](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml/badge.svg)](https://github.com/TORO404DEV/mini-dj/actions/workflows/ci.yml)
 [![Descargas](https://img.shields.io/github/downloads/TORO404DEV/mini-dj/total?color=6c5ce7&label=descargas)](https://github.com/TORO404DEV/mini-dj/releases)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-22c55e)](LICENSE)
@@ -77,6 +77,7 @@ node server.cjs                    # o en tu navegador, sin npm install (Node 22
 | 🎧 **Solo audio** | Sin vídeo: el reproductor se oculta, YouTube baja a 144p sin dibujarse y las canciones descargadas suenan con un `<audio>`. |
 | 💾 **Favoritas sin cortes** | Con [yt-dlp](https://github.com/yt-dlp/yt-dlp) y ffmpeg en el PATH, cada canción con ♥ se descarga una vez y suena desde el disco. |
 | ⌨️ **Terminal y API** | `djctl play "…"`, `djctl next`… para scripts, atajos de teclado, bots o agentes de IA. |
+| 🌍 **Tu idioma** | Español o inglés, según el idioma de tu sistema y sin tocar nada. El idioma, el país y el primer ambiente de YouTube también lo siguen. |
 
 ## ⚙️ Cómo funciona
 
@@ -152,8 +153,8 @@ node bin/djctl.cjs audio on | audio off
 | `MINIDJ_BROWSER` | Ruta a Brave, Chrome, Edge o Chromium | lo busca solo |
 | `MINIDJ_BROWSER_ARGS` | Opciones extra para ese navegador (p. ej. `--mute-audio`) | — |
 | `MINIDJ_YTDLP` · `MINIDJ_FFMPEG` | Rutas a yt-dlp / ffmpeg (favoritas sin cortes) | el PATH |
-| `MINIDJ_VIBE` | Qué suena cuando no hay nada pedido | `pop latino actual` |
-| `MINIDJ_HL` · `MINIDJ_GL` | Idioma y país de YouTube para buscar | `es` · `MX` |
+| `MINIDJ_VIBE` | Qué suena cuando no hay nada pedido | `pop latino actual` (sistemas en otro idioma: `pop hits`) |
+| `MINIDJ_HL` · `MINIDJ_GL` | Idioma y país de YouTube para buscar | los de tu sistema (p. ej. `es` · `MX`) |
 | `MINIDJ_SHIELDS` | Bloqueador: `auto` (Brave del PC; si no, fuentes públicas) · `local` · `public` · `off` | `auto` |
 | `MINIDJ_KEEP_PLAYING` | `1` = sigue sonando sin ninguna página abierta | apagado (pausa a los ~2 min) |
 | `MINIDJ_NO_OPEN` | `1` = no abre la página al arrancar | apagado |

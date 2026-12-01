@@ -41,7 +41,9 @@
   const EN = {}; $$('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
   const UI = { en: { win: 'Download for Windows', mac: 'macOS: coming soon', linux: 'Download for Linux', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
                es: { win: 'Descargar para Windows', mac: 'macOS: muy pronto', linux: 'Descargar para Linux', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
-  let lang = (() => { try { const s = localStorage.getItem('minidj.lang'); if (s === 'en' || s === 'es') return s; } catch (e) {} return /^es\b/i.test(navigator.language || '') ? 'es' : 'en'; })();
+  let lang = (() => { try { const s = localStorage.getItem('minidj.lang'); if (s === 'en' || s === 'es') return s; } catch (e) {} /* the visitor's languages in order: the first one we speak wins (a French visitor who also reads Spanish gets Spanish) */
+    for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) { const b = String(l).toLowerCase().slice(0, 2); if (b === 'es' || b === 'en') return b; }
+    return 'en'; })();
 
   /* ── the download for this computer ── */
   const ua = navigator.userAgent || '', plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
