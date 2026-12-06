@@ -8,10 +8,10 @@
   const ES = {
     'nav.features': 'Funciones', 'nav.shields': 'Bloqueador', 'nav.download': 'Descargar', 'nav.get': 'Descargar',
     'hero.h1a': 'Tu música.', 'hero.h1b': 'Sin ruido.',
-    'hero.lead': 'Un reproductor de escritorio gratis para YouTube que pone canciones, nunca mixes de dos horas. Sin anuncios, gracias al bloqueador de Brave. Un 70 % más ligero en modo audio.',
+    'hero.lead': 'Un reproductor gratis para YouTube —en tu ordenador y en Android— que pone canciones, nunca mixes de dos horas. Sin anuncios. Un 70 % más ligero en modo audio.',
     'hero.star': 'Estrella en GitHub', 'hero.note': 'Gratis · Código abierto · Sin cuenta', 'hero.other': 'todos los sistemas',
     'chip.ads': 'anuncios', 'chip.cpu': 'CPU', 'chip.songs': 'Solo', 'chip.only': 'canciones',
-    'stats.ads': 'anuncios, sin necesitar Brave', 'stats.radio': 'canciones por radio', 'stats.cpu': 'CPU en modo audio', 'stats.os': 'sistemas: Windows, macOS, Linux',
+    'stats.ads': 'anuncios, sin necesitar Brave', 'stats.radio': 'canciones por radio', 'stats.cpu': 'CPU en modo audio', 'stats.os': 'sistemas: Windows, macOS, Linux, Android',
     'f.title1': 'Todo lo que una app de música debe hacer.', 'f.title2': 'Nada de lo que no.',
     'k.songs': 'Solo canciones', 't1.h': 'Nunca más un mix de dos horas.', 't1.p': 'Salta mixes, recopilaciones, álbumes completos y todo lo que dure más de 8 minutos, aunque lo ponga el autoplay de YouTube.',
     'k.ads': 'Sin anuncios', 't2.h': 'El bloqueador de Brave, dentro.', 't2.chrome': 'Chrome normal', 't2.three': 'anuncios en 3 de 4 canciones', 't2.zero': '0 anuncios',
@@ -29,9 +29,10 @@
     'st1.h': 'Las listas de Brave', 'st1.p': 'Las listas de filtros que usa Brave: uBlock Origin, EasyList y las propias de Brave.',
     'st2.h': 'Los scriptlets limpian los datos', 'st2.p': 'Pequeños scripts borran <code>adPlacements</code> de los datos del vídeo, antes de que corra el código de YouTube.',
     'st3.h': 'El reproductor ni se entera', 'st3.p': 'No había ningún anuncio que poner. Las peticiones de publicidad y rastreo también se bloquean.',
-    'd.title': 'Consigue Mini DJ', 'd.sub': 'Una app de escritorio de verdad: descargas, instalas y suena. Nada más que instalar.',
-    'd.kind.win': 'Instalador · Windows 10 / 11', 'd.open.win': 'Doble clic para instalar', 'd.open.mac': 'Arrastra a Aplicaciones', 'd.open.linux': 'Hazlo ejecutable y ábrelo', 'd.soon': 'Próximamente',
-    'd.needs': 'Mini DJ es gratis y no lleva firma de código: la primera vez Windows dice «Más información → Ejecutar de todas formas» y macOS «clic derecho → Abrir».',
+    'd.title': 'Consigue Mini DJ', 'd.sub': 'Una app de verdad: descargas, instalas y suena. Nada más que instalar.',
+    'd.kind.win': 'Instalador · Windows 10 / 11', 'd.open.win': 'Doble clic para instalar', 'd.open.mac': 'Arrastra a Aplicaciones', 'd.open.linux': 'Hazlo ejecutable y ábrelo', 'd.kind.android': 'Móvil y tablet · APK', 'd.open.android': 'Ábrelo para instalar', 'd.soon': 'Próximamente',
+    'd.needs': 'Mini DJ es gratis y no lleva firma de código: la primera vez Windows dice «Más información → Ejecutar de todas formas», macOS «clic derecho → Abrir» y Android te pide permitir instalar desde tu navegador.',
+    'd.gpl': 'La app de Android no tiene anuncios y sigue sonando con la pantalla apagada. Es GPL-3.0: <a href="https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Android-source.zip">su código fuente</a>.',
     'd.src': 'O desde el código:', 'd.copy': 'Copiar',
     'c.h': 'Hecho a la vista de todos.', 'c.p': 'Mini DJ es gratis y con licencia MIT. Lee el código, abre un issue, manda un pull request, o deja una estrella para que otros lo encuentren.',
     'c.gh': 'Ver en GitHub',
@@ -39,17 +40,17 @@
     'dock.s': 'Tu música, sin ruido', 'dock.dl': 'Descargar',
   };
   const EN = {}; $$('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
-  const UI = { en: { win: 'Download for Windows', mac: 'Download for macOS', linux: 'Download for Linux', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
-               es: { win: 'Descargar para Windows', mac: 'Descargar para macOS', linux: 'Descargar para Linux', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
+  const UI = { en: { win: 'Download for Windows', mac: 'Download for macOS', linux: 'Download for Linux', android: 'Download for Android', any: 'Download', copied: 'Copied ✓', mine: 'Your system' },
+               es: { win: 'Descargar para Windows', mac: 'Descargar para macOS', linux: 'Descargar para Linux', android: 'Descargar para Android', any: 'Descargar', copied: 'Copiado ✓', mine: 'Tu sistema' } };
   let lang = (() => { try { const s = localStorage.getItem('minidj.lang'); if (s === 'en' || s === 'es') return s; } catch (e) {} /* the visitor's languages in order: the first one we speak wins (a French visitor who also reads Spanish gets Spanish) */
     for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) { const b = String(l).toLowerCase().slice(0, 2); if (b === 'es' || b === 'en') return b; }
     return 'en'; })();
 
   /* ── the download for this computer ── */
   const ua = navigator.userAgent || '', plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-  const os = /iPhone|iPad|Android/.test(ua) ? '' : /mac/i.test(plat) || /Mac OS X/.test(ua) ? 'mac' : /win/i.test(plat) || /Windows/.test(ua) ? 'win' : /linux/i.test(plat) ? 'linux' : '';
+  const os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) ? '' : /mac/i.test(plat) || /Mac OS X/.test(ua) ? 'mac' : /win/i.test(plat) || /Windows/.test(ua) ? 'win' : /linux/i.test(plat) ? 'linux' : '';
   const REL = 'https://github.com/TORO404DEV/mini-dj/releases/latest/download/';
-  const FILE = { win: 'Mini-DJ-Setup.exe', mac: 'Mini-DJ-macOS-arm64.dmg', linux: 'Mini-DJ-Linux-x86_64.AppImage' };
+  const FILE = { win: 'Mini-DJ-Setup.exe', mac: 'Mini-DJ-macOS-arm64.dmg', linux: 'Mini-DJ-Linux-x86_64.AppImage', android: 'Mini-DJ-Android.apk' };
   let card = os === 'mac' ? 'mac' : os;
   function paintDownload() {
     const href = os && FILE[os] ? REL + FILE[os] : os === 'mac' ? 'https://github.com/TORO404DEV/mini-dj/releases' : '#download';
