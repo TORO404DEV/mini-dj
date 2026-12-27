@@ -20,3 +20,22 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm run check
       - run: npm test
+
+  # The Android app runs this same core/ and public/, inside another JavaScript engine: the same scenes, there.
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mini-dj
+      - uses: actions/checkout@v4
+        with:
+          repository: TORO404DEV/mini-dj-android
+          path: mini-dj-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: ./gradlew :app:testDebugUnitTest --tests '*ScenesTest' --tests '*WireTest' --console=plain
+        working-directory: mini-dj-android

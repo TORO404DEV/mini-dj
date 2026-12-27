@@ -2,7 +2,8 @@ name: Release
 
 # Every v* tag: the release is created first, then each system's installer is built on a real machine, OPENED (smoke test: the
 # window, the player and Brave's shields must be there) and only then uploaded to that release — one system failing never holds
-# back the others. workflow_dispatch builds and tests without publishing.
+# back the others. The Android app goes in the same tag: it carries this repository's core/ and public/, with this version number.
+# workflow_dispatch builds and tests without publishing.
 on:
   push:
     tags: ['v*']
@@ -96,5 +97,70 @@ jobs:
           for f in ${{ matrix.files }}; do
             sum() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
             (cd "$(dirname "$f")" && sum "$(basename "$f")" > "$(basename "$f").sha256")
+            gh release upload "$GITHUB_REF_NAME" "$f" "$f.sha256" --clobber -R "$GITHUB_REPOSITORY"
+          done
+
+  # The Android app (TORO404DEV/mini-dj-android, main) with the DJ of this tag inside. Its signing key is in two secrets of this repository:
+  # ANDROID_KEY, the .jks file in base64, and ANDROID_KEY_PROPERTIES, three lines: storePassword=… keyAlias=… keyPassword=…
+  # A phone only updates an app with one signed by the same key, so nothing signed with another is ever uploaded (CERT is that key's).
+  android:
+    needs: create
+    if: always() && (needs.create.result == 'success' || needs.create.result == 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CERT: 3a2b94b9db26a7f40daaa74b71854ff092ad8096a2f09d5c5ae36ebfbda06424
+    defaults:
+      run:
+        working-directory: mini-dj-android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mini-dj
+      - uses: actions/checkout@v4
+        with:
+          repository: TORO404DEV/mini-dj-android
+          path: mini-dj-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: The signing key
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+          PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::There is no ANDROID_KEY secret: the app is built unsigned, and a tag does not publish it."; exit 0; fi
+          base64 -d <<< "$KEY" > "$RUNNER_TEMP/minidj.jks"
+          printf '%s\nstoreFile=%s\n' "$PROPERTIES" "$RUNNER_TEMP/minidj.jks" > "$RUNNER_TEMP/minidj.properties"
+          echo "MINIDJ_KEYSTORE=$RUNNER_TEMP/minidj.properties" >> "$GITHUB_ENV"
+
+      - run: ./gradlew :app:testDebugUnitTest --tests '*ScenesTest' --tests '*WireTest' --console=plain
+      - run: ./gradlew :app:assembleRelease --console=plain
+      - name: The app, and all the source it is built from (its licence, GPL-3.0, asks for it), both projects side by side
+        run: |
+          mkdir -p ../dist/source
+          cp app/build/outputs/apk/release/app-release*.apk ../dist/Mini-DJ-Android.apk
+          git archive --prefix=mini-dj-android/ HEAD | tar -x -C ../dist/source
+          git -C ../mini-dj archive --prefix=mini-dj/ HEAD core public test package.json LICENSE | tar -x -C ../dist/source
+          (cd ../dist/source && zip -qr ../Mini-DJ-Android-source.zip .)
+          rm -r ../dist/source
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-android
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Upload to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          cd ../dist
+          signed=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Mini-DJ-Android.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' || true)
+          if [ "$signed" != "$CERT" ]; then echo "::error::Mini-DJ-Android.apk is signed with «${signed:-no key}», not with the key of the app people have: it is not published."; exit 1; fi
+          for f in Mini-DJ-Android.apk Mini-DJ-Android-source.zip; do
+            sha256sum "$f" > "$f.sha256"
             gh release upload "$GITHUB_REF_NAME" "$f" "$f.sha256" --clobber -R "$GITHUB_REPOSITORY"
           done

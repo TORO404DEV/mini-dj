@@ -59,4 +59,9 @@ Three programs show this player: the desktop app and the command line (this repo
 
 ## Releases
 
-Maintainers bump `version` in `package.json`, add the changes to `CHANGELOG.md` and push a `vX.Y.Z` tag. GitHub Actions builds the installers on Windows, macOS and Linux, installs and opens each one (`MINIDJ_SMOKE=1`), and only then publishes the release.
+One tag publishes everything, with one version number:
+
+1. If the Android app's own code changed, its `main` branch goes first: a release is built from it.
+2. Bump `version` in `package.json`, add the changes to `CHANGELOG.md`, and push a `vX.Y.Z` tag.
+
+GitHub Actions does the rest. It builds the installers on Windows, macOS and Linux, opens each one (`MINIDJ_SMOKE=1`) and only then uploads it. It also builds the Android app with the DJ of that tag inside, runs the same scenes in the phone's JavaScript engine, signs it and uploads it with its source. The signing key lives in the repository's secrets (`ANDROID_KEY`, `ANDROID_KEY_PROPERTIES`; see `release.yml`): without it that job fails, and the website's Android link has nothing to download until it is there. Running the workflow by hand builds and tests it all without publishing.
