@@ -12,7 +12,8 @@
      wait(ms)                               → a promise that ends later
      read(name) · write(name, text)         two small texts kept between runs: 'state' and 'library'
      player.ready()                         → is there a player to put songs on (it may start it) · player.why()  why there is none
-     player.load({ id, title, author }, { from, play, volume })   puts that song on, from second `from`, this loud. False: it cannot be played here.
+     player.load({ id, title, author, song, artist }, { from, play, volume })   puts that song on, from second `from`, this loud (song, artist: what a
+                                            lock screen shows). False: it cannot be played here.
                                             It throws { offline: true } when the network is what failed; anything else is the player's own failure
      player.look()                          → null, or { there, id, title, author, state (0 ended · 1 playing · 2 paused · 3 loading), t, d, err, local, wait }
                                             there: a song is on · err: it shows an error · local: it plays from the disk · wait: leave it alone now
@@ -89,6 +90,7 @@
     /* ── what it remembers: the state (what plays, the queue, the history) and the library (liked songs, playlists, disliked) ── */
     const S = Object.assign({ on: true, queue: [], history: [], track: null, list: null }, kept('state')); delete S.vibe;
     for (const k of ['queue', 'history']) if (!Array.isArray(S[k])) S[k] = [];
+    for (const x of [S.track, ...S.history]) if (x && x.chosen) { x.me = true; delete x.chosen; }          // the same mark, as versions before 2.3 wrote it
     if (S.list && !Array.isArray(S.list.items)) S.list = null;
     if (S.list && S.list.radio && !S.list.core) Object.assign(S.list, { pid: 'radio', of: 'a las que venían sonando', core: S.list.items.slice(0, 50).map(x => x.id), g: 1 });   // a radio saved by a version before 2.3
     /* every song in the queue has its own qid, so the player can remove, move or play that very one: a video ({ id, title, author }) or a request to search ({ q }) */
@@ -119,7 +121,8 @@
     const songName = x => (split(x.title, x.author).song || x.title || 'tu canción').slice(0, 60);
     /* true: it is on. False: it cannot be played here, and it said so */
     async function watch(c, why, me, from) {
-      if (await P.load({ id: c.id, title: c.title || '', author: c.author || '' }, { from: from > 5 ? Math.floor(from) : 0, play: S.on, volume: loudness() }) === false) { blocked.add(c.id); tell(`«${songName(c)}» no se puede reproducir aquí: puse otra.`); return false; }
+      if (await P.load({ id: c.id, title: c.title || '', author: c.author || '', ...split(c.title, c.author) }, { from: from > 5 ? Math.floor(from) : 0, play: S.on, volume: loudness() }) === false) { blocked.add(c.id); tell(`«${songName(c)}» no se puede reproducir aquí: puse otra.`); return false; }
+      if (!S.on) await P.pause();                            // paused while it was loading: it stays quiet
       turns++; applied = -1; await loud();
       if (!S.track || S.track.id !== c.id) played();
       S.track = { id: c.id, title: c.title || '', author: c.author || '', dur: c.dur || 0, at: Date.now(), why, ...(me ? { me: true } : {}) }; still = miss = lastT = 0; S.history = S.history.slice(-80); pos = { t: from || 0, d: c.dur || 0, at: Date.now() }; save();
@@ -465,7 +468,7 @@
         if (!(await P.ready())) return;
         if (paused) { paused = false; applied = -1; await P.play(); }
         if (!S.track) { if (!quiet()) await next(); return; }
-        const g = turns, st = await P.look(); if (busy || g !== turns) return;      // another song was put on meanwhile: this look is old
+        const g = turns, st = await P.look(); if (busy || g !== turns || !S.on) return;      // another song was put on, or it was paused, meanwhile: this look is old
         const there = !!(st && st.there), other = there && st.id && st.id !== S.track.id;
         /* what plays is the song the player shows: after ▶, and when the player was closed since */
         const back = !there ? asked || first : asked && other; asked = first = false;

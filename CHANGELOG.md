@@ -9,6 +9,8 @@
 - **The search stopped at 18 songs.** It goes on as you scroll, and finds songs it used to miss («Radio Ga Ga» was taken for a radio).
 - A song that cannot be played in your country is skipped at once, and not offered again.
 - Without internet your liked songs play from the disk instead of silence.
+- Pausing while a song was still loading did not stop it: it started playing a moment later.
+- On a touch screen the buttons of each song were invisible until you touched them. On a phone the titles have room, and with the keyboard open so do the results.
 
 ### Added
 - The player says what comes next under the song.

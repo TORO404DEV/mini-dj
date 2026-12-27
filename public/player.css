@@ -116,6 +116,10 @@
 .djp-rb { all:unset; cursor:pointer; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; color:var(--mut); }
 .djp-rb:hover { color:#fff; background:rgba(255,255,255,.08); } .djp-rb.on { color:var(--pk); } .djp-rb.ghost { visibility:hidden; }
 .djp-row:not(:hover) .djp-rb.hov { opacity:0; } .djp-row .djp-rb.hov:focus-visible { opacity:1; }
+/* a finger has no hover: on a touch screen a row's buttons are always in sight. On a phone, only ♥ and the last one (the rest are beside the song
+   that plays), and no numbers, so the title has its room */
+@media (hover:none) { .djp-row:not(:hover) .djp-rb.hov { opacity:1; } }
+@media (hover:none) and (max-width:560px) { .djp-row:not(.djp-qrow) { grid-template-columns:44px minmax(0,1fr) auto auto auto; gap:8px; } .djp-row:not(.djp-qrow) .n, .djp-row .m .djp-rb { display:none; } }
 .djp-eq { display:inline-flex; gap:2px; align-items:flex-end; height:12px; } .djp-eq i { width:3px; height:4px; background:var(--pk); border-radius:1px; animation:djp-eq .8s ease-in-out infinite; }
 .djp-eq i:nth-child(2) { animation-delay:.2s; } .djp-eq i:nth-child(3) { animation-delay:.4s; } .djp-eq.still i { animation:none; height:6px; }
 @keyframes djp-eq { 50% { height:12px; } }
@@ -198,6 +202,16 @@
   .djp.standalone .djp-secq > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .djp.standalone .djp-secq > button { flex:0 0 auto; }
 }
+/* a phone with its keyboard open (or lying on its side, if it is small): what is being looked for needs the room, so the song keeps one line,
+   its name and its three buttons. By the window's shape: no phone or tablet held upright is this wide for its height until the keyboard takes half */
+@media (hover:none) and (max-width:760px) and (min-aspect-ratio:3/4) {
+  .djp.standalone .djp-now { flex-direction:row; gap:12px; padding:10px 16px; }
+  .djp.standalone .djp-now > :not(.djp-amb):not(.djp-meta):not(.djp-ctl), .djp.standalone .djp-meta > button { display:none; }
+  .djp.standalone .djp-meta { flex:1; margin:0; } .djp.standalone .djp-meta b { font-size:16px; } .djp.standalone .djp-meta span { font-size:12.5px; margin-top:1px; }
+  .djp.standalone .djp-ctl { gap:4px; margin:0; } .djp.standalone .djp-pp { width:44px; height:44px; }
+}
+/* a phone lying on its side: everything about the song fits beside the list, with a smaller cover */
+@media (min-width:761px) and (max-height:430px) { .djp.standalone .djp-now { gap:6px; padding:10px 22px; } .djp.standalone .djp-big { width:23vh; } .djp.standalone .djp-meta { margin-top:0; } }
 
 /* ── the volume ── */
 .djp-vol { display:flex; align-items:center; gap:8px; width:min(240px, 100%); margin-top:-2px; }

@@ -99,15 +99,20 @@
     part('what version 2.2 left', async () => {
       await begin({ ...OLD, track: { ...song(1000), chosen: true }, list: { pid: 'radio:' + vid(1000), name: 'Radio · Tune 1000', radio: true, shuffle: false, i: 5, items: range(1000, 1050, song) } }); l = await songs(60);
       check('a radio saved by 2.2 goes on about the same', [l.length, far(l, 1025) <= FAR], [60, true]); r = await D.ask('/api/dj'); check('and the old style is gone', r.vibe, '');
+      await begin({ ...OLD, track: { ...song(1000), chosen: true }, history: [{ ...song(990), chosen: true }] }, { likes: [song(3000)] }); l = await songs(6); check('and what a person chose then is still theirs: songs like it, not like the others', far(l, 1000) <= FAR, true);
     });
     part('the player\'s orders', async () => {
       await begin(OLD); check('a video that is none is refused', (await D.ask('/api/dj/play', { id: 'no' })).error, 'Ese no es un vídeo de YouTube.'); await play(song(1000)); await run(10); await D.ask('/api/dj/seek', { t: 70 }); await run(6);
       check('the bar moves the song', [D.now().id, D.now().t >= 70 && D.now().t < 80], [vid(1000), true]); r = await D.ask('/api/dj'); check('and the page hears where it is', r.pos.t >= 70, true);
       await cmd('stop'); r = D.now().t; await run(20); check('paused, it stays there', [D.now().id, D.now().t - r < 1], [vid(1000), true]); await cmd('start'); await run(5); check('and goes on from there', [D.now().id, D.now().t > r], [vid(1000), true]);
+      l = []; for (const ms of [40, 250, 700]) { clock.later(() => { cmd('stop'); }, ms); await play(song(1500 + ms)); await run(9); l.push([(await D.ask('/api/dj')).on, D.now().id, D.now().t < 3]); }
+      check('paused while a song loads: it does not start by itself', l, [1540, 1750, 2200].map(n => [false, vid(n), true]));
+      await cmd('start'); await run(5); check('and ▶ starts it', [D.now().id, D.now().t > 2], [vid(2200), true]); await play(song(1000)); await run(6);
       r = await D.ask('/api/dj/like', { id: vid(1000), title: 'x' }); r = await D.ask('/api/dj/playlist', { op: 'create', name: 'New' }); await D.ask('/api/dj/playlist', { op: 'add', pid: r.playlist.id, id: vid(1001), title: 'Artist 125 - Tune 1001' }); D.again(); await run(6); r = await lib();
       check('liked songs and playlists are there after a restart', [r.likes.map(x => x.id), r.playlists.map(p => [p.name, p.songs.map(x => x.id)])], [[vid(1001), vid(1000)], [['New', [vid(1001)]]]]);
       await D.ask('/api/dj/radio', { id: at() }).then(x => { r = x; }); check('📻 says how many songs it found', [r.ok, r.n >= 30], [true, true]);
-      if (!stream) { await run(20); r = await lib(); check('the next one is on the disk before its turn', D.disk.has(r.list[0].id), true); }
+      if (!stream) { await run(20); r = await lib(); check('the next one is on the disk before its turn', D.disk.has(r.list[0].id), true);
+        let moves = 0; for (let ms = 5; ms < 2000; ms += 10) { clock.later(() => { cmd('stop'); }, ms); await run(2.6); const t = at() + D.now().t; await run(2); if (at() + D.now().t !== t) moves++; await cmd('start'); await run(1); } check('paused at any moment, it stays paused', moves, 0); }
     });
     return parts;
   };

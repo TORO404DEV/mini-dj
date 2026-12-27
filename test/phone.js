@@ -16,7 +16,7 @@
         const fetchSong = async id => { if (D.disk.has(id)) return true; await clock.wait(1500); if (net.dead.has(id)) return false; if (!net.youtube) throw offline(); D.disk.add(id); return true; };
         const player = { ready: async () => true, has: id => D.disk.has(id), mine() {}, soon: s => fetchSong(s.id),
           async load(s, { from, play }) { if (!(await fetchSong(s.id))) return false; v = { id: s.id, from: clock.now(), at: from || 0, paused: !play }; D.shown.push(s.id + (from ? '@' + from : '')); return true; },
-          look: async () => (v ? { there: true, id: v.id, title: '', author: '', state: over() ? 0 : v.paused ? 2 : 1, t: t(), d: LEN, err: false, local: true } : null),
+          look: async () => { await clock.wait(20); return v ? { there: true, id: v.id, title: '', author: '', state: over() ? 0 : v.paused ? 2 : 1, t: t(), d: LEN, err: false, local: true } : null; },
           play: async () => { if (v && v.paused) { v.paused = false; v.from = clock.now(); } }, pause: async () => { if (v && !v.paused) { v.at = t(); v.paused = true; } }, seek: async s => { if (!v) return false; v.at = Math.min(LEN - 1, s); v.from = clock.now(); return true; }, volume: async () => {} };
         const dj = brain({ http: W.http, wait: clock.wait, read: n => files[n] || '', write: (n, x) => { files[n] = x; }, player }, { listenMs: 0, vol: 100, first: 'rock', ...opts });
         let told = ''; clock.later(() => { if (v && t() > .4 && !v.paused && D.heard[D.heard.length - 1] !== v.id) D.heard.push(v.id); if (over() && told !== v.id + v.from) { told = v.id + v.from; dj.ended(); } }, 500, 500); clock.later(dj.tick, 2000, 2000);
