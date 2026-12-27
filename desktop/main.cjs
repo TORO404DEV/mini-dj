@@ -15,17 +15,27 @@ const { app, BrowserWindow, Menu, shell, globalShortcut, dialog } = require('ele
 const path = require('path'), fs = require('fs');
 
 const SMOKE = process.env.MINIDJ_SMOKE === '1';
-const CDP = 20000 + Math.floor(Math.random() * 30000);   // the app's own DevTools port (127.0.0.1 only), for its player window
-app.commandLine.appendSwitch('remote-debugging-port', String(CDP));
+/* the app's own DevTools port (127.0.0.1 only), for its player window: a free one, that Chromium picks and writes down in its folder. A number of
+   our own can be taken (WSL and Hyper-V keep blocks of thousands), and then nothing would ever play */
+app.commandLine.appendSwitch('remote-debugging-port', '0');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.setName('Mini DJ');
 if (process.env.MINIDJ_USERDATA) app.setPath('userData', process.env.MINIDJ_USERDATA);   // tests: a throwaway folder
 if (process.platform === 'win32') app.setAppUserModelId('io.github.toro404dev.minidj');
+/* an error that nobody caught: Electron would stop everything behind a window with code. It is written down and the music goes on (all that the DJ
+   waits for has a time limit) */
+let uncaught = 0; process.on('uncaughtException', e => { uncaught++; console.error('[mini-dj]', (e && e.stack) || e); });
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 else {
-  let win = null, player = null, mdj = null;
+  let win = null, player = null, mdj = null, cdp = 0;
   const ICON = path.join(__dirname, 'icon.png');
+
+  const PORT_FILE = path.join(app.getPath('userData'), 'DevToolsActivePort'); try { fs.rmSync(PORT_FILE, { force: true }); } catch (e) {}   // the last run's
+  async function devtoolsPort() {
+    for (const end = Date.now() + 15000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) try { const m = /^(\d+)\s/.exec(fs.readFileSync(PORT_FILE, 'utf8')); if (m) return Number(m[1]); } catch (e) {}
+    throw new Error('its player window did not answer');
+  }
 
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 
@@ -42,9 +52,10 @@ else {
     await player.loadURL('about:blank');
     player.showInactive();
 
+    cdp = await devtoolsPort();
     const { startMiniDJ } = require('../lib/app.cjs');
     mdj = await startMiniDJ({
-      port: 0, dataDir: path.join(app.getPath('userData'), 'data'), cdpPort: CDP, keepPlaying: true,
+      port: 0, dataDir: path.join(app.getPath('userData'), 'data'), cdpPort: cdp, keepPlaying: true,
       shields: (process.env.MINIDJ_SHIELDS || 'auto').toLowerCase(), vibe: process.env.MINIDJ_VIBE || undefined,
       locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getLocale(),
       embedded: { onAudio: on => { if (!player || player.isDestroyed()) return; if (on) player.hide(); else player.showInactive(); } },
@@ -92,9 +103,9 @@ else {
       out.ui = await win.webContents.executeJavaScript("!!document.querySelector('.djp.on .djp-win')");
       for (let i = 0; i < 90; i++) { const s = await get('/api/dj'); out.shields = s.shields; out.playing = !!(s.pos && s.pos.t > 1); out.title = s.title; out.note = s.note;
         if (out.playing && s.shields && s.shields.on) break; await new Promise(r => setTimeout(r, 1000)); }
-      const targets = await (await fetch(`http://127.0.0.1:${CDP}/json`)).json();
+      const targets = await (await fetch(`http://127.0.0.1:${cdp}/json`)).json();
       out.player = targets.some(x => x.type === 'page' && (/youtube|about:blank/.test(x.url) || x.url.includes('/dj/')));
-      out.ok = !!(out.ui && out.player && out.shields && out.shields.on);
+      out.uncaught = uncaught; out.ok = !!(out.ui && out.player && out.shields && out.shields.on && !uncaught);
     } catch (e) { out.error = String(e && e.message || e); }
     if (process.env.MINIDJ_SMOKE_SHOT) try { win.setSize(1280, 800); await new Promise(r => setTimeout(r, 800)); fs.writeFileSync(process.env.MINIDJ_SMOKE_SHOT, (await win.webContents.capturePage()).toPNG()); } catch (e) {}
     out.seconds = Math.round((Date.now() - t0) / 1000);

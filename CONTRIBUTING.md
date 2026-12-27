@@ -40,6 +40,7 @@ npm run live    # only if a search or a radio comes out empty: reads the real Yo
 | `public/player.js` | the whole UI, also the same on every system |
 | `lib/dj.cjs` | a computer's *hands*: the browser it drives, live video, solo audio, songs on disk |
 | `lib/shields.cjs` | the ad-blocking engine (Brave's lists and scriptlets) |
+| `lib/net.cjs` | a computer's network: every request that leaves it (not `fetch`; the file says why) |
 | `desktop/main.cjs` | the desktop app (Electron): the window, the invisible player, media keys |
 
 ## One brain, one page

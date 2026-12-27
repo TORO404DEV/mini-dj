@@ -4,7 +4,7 @@
      npm run live                 VERBOSE=1 npm run live   prints the songs that followed */
 'use strict';
 const { check, report } = require('./report.cjs'), brain = require('../core/brain.js'), youtube = require('../core/youtube.js');
-const http = async (url, o = {}) => { const r = await fetch(url, { ...o, signal: AbortSignal.timeout(15000) }); return { status: r.status, text: await r.text() }; };
+const request = require('../lib/net.cjs'), http = (url, o = {}) => request(url, { ...o, ms: 15000 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const about = (l, re) => l.filter(x => re.test(x.title + ' ' + (x.author || ''))).length;
 

@@ -9,6 +9,7 @@
 - **The search stopped at 18 songs.** It goes on as you scroll, and finds songs it used to miss («Radio Ga Ga» was taken for a radio).
 - A song that cannot be played in your country is skipped at once, and not offered again.
 - Without internet your liked songs play from the disk instead of silence.
+- **The desktop app could open in silence, or stop behind an error window.** It used to pick its own internal port, which other programs may hold (WSL and Hyper-V keep thousands), and an ad-blocker list that ended abruptly took the whole app down. Now the system gives it a free port, and downloads can end as they like.
 - Pausing while a song was still loading did not stop it: it started playing a moment later.
 - On a touch screen the buttons of each song were invisible until you touched them. On a phone the titles have room, and with the keyboard open so do the results.
 

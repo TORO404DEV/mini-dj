@@ -21,7 +21,8 @@ global.WebSocket = class { constructor() { this.readyState = 0; later(() => { th
   send(m) { const { id, method, params } = JSON.parse(m); later(async () => { let result = {}; if (method === 'Page.navigate') load(params.url); else if (method === 'Runtime.evaluate') { let value; try { value = await vm.runInContext(params.expression, page); } catch (e) { value = undefined; } result = { result: { value } }; }
     else if (/getWindow/.test(method)) result = { windowId: 1, bounds: { windowState: 'normal', left: -12000, top: -12000, width: 1280, height: 720 } }; else if (method === 'Browser.setWindowBounds') tab.bounds = params.bounds; if (this.onmessage) this.onmessage({ data: JSON.stringify({ id, result: JSON.parse(JSON.stringify(result)) }) }); }, 2); }
   close() { this.readyState = 3; if (this.onclose) this.onclose({}); } };
-global.fetch = async (url, o) => { const u = new URL(url); if (u.hostname !== '127.0.0.1') { const r = await W.http(String(url), o); return { ok: true, status: r.status, text: async () => r.text }; }
+require.cache[require.resolve('../lib/net.cjs')] = { loaded: true, exports: (url, o) => W.http(String(url), o) };   // the network outside; fetch is only for the browser's own port
+global.fetch = async url => { const u = new URL(url); if (u.hostname !== '127.0.0.1') throw new Error('fetch is not for ' + url);
   if (!tab.open) throw new Error('closed'); return { ok: true, json: async () => (u.pathname === '/json' ? [{ id: 'T', type: 'page', url: tab.url, webSocketDebuggerUrl: 'ws://tab' }] : { webSocketDebuggerUrl: 'ws://browser' }) }; };
 Object.assign(cp, { spawn: () => { tab.open = true; tab.url = 'https://www.youtube.com/'; tab.v = null; return { unref() {}, on() {} }; }, execFile: (f, a, o, cb) => { later(() => cb(new Error('no')), 5); } });
 
