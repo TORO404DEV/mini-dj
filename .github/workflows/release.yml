@@ -102,7 +102,9 @@ jobs:
 
   # The Android app (TORO404DEV/mini-dj-android, main) with the DJ of this tag inside. Its signing key is in two secrets of this repository:
   # ANDROID_KEY, the .jks file in base64, and ANDROID_KEY_PROPERTIES, three lines: storePassword=… keyAlias=… keyPassword=…
-  # A phone only updates an app with one signed by the same key, so nothing signed with another is ever uploaded (CERT is that key's).
+  # A phone only updates an app with one signed by the same key, so nothing signed with another is ever uploaded (CERT is that key's). While the
+  # secrets are not there, the last Android app published goes into the new release too (the website links to the last one); once they are,
+  # running this job again puts the new app in its place.
   android:
     needs: create
     if: always() && (needs.create.result == 'success' || needs.create.result == 'skipped')
@@ -132,7 +134,7 @@ jobs:
           KEY: ${{ secrets.ANDROID_KEY }}
           PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
         run: |
-          if [ -z "$KEY" ]; then echo "::warning::There is no ANDROID_KEY secret: the app is built unsigned, and a tag does not publish it."; exit 0; fi
+          if [ -z "$KEY" ]; then echo "::warning::There is no ANDROID_KEY secret: this Android app is built and tested, but not published."; exit 0; fi
           base64 -d <<< "$KEY" > "$RUNNER_TEMP/minidj.jks"
           printf '%s\nstoreFile=%s\n' "$PROPERTIES" "$RUNNER_TEMP/minidj.jks" > "$RUNNER_TEMP/minidj.properties"
           echo "MINIDJ_KEYSTORE=$RUNNER_TEMP/minidj.properties" >> "$GITHUB_ENV"
@@ -154,8 +156,16 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      - name: Without the key, the last Android app published stays on offer
+        if: startsWith(github.ref, 'refs/tags/') && env.MINIDJ_KEYSTORE == ''
+        run: |
+          last=$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --limit 30 --json tagName --jq '.[].tagName' | grep -vxF "$GITHUB_REF_NAME" | head -1)
+          gh release download "$last" -R "$GITHUB_REPOSITORY" --pattern 'Mini-DJ-Android*' --dir ../last
+          gh release upload "$GITHUB_REF_NAME" ../last/* --clobber -R "$GITHUB_REPOSITORY"
+          echo "::warning::The Android app of $GITHUB_REF_NAME is still the one of $last."
+
       - name: Upload to the release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && env.MINIDJ_KEYSTORE != ''
         run: |
           cd ../dist
           signed=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Mini-DJ-Android.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' || true)
