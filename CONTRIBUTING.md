@@ -22,6 +22,7 @@ MINIDJ_BROWSER_ARGS=--mute-audio node server.cjs
 ```sh
 npm run check   # syntax of every file
 npm test        # offline tests (node:test, no network)
+npm run live    # only if a search or a radio comes out empty: reads the real YouTube
 ```
 
 - **One change per PR**, with a line on *why*.
@@ -34,14 +35,24 @@ npm test        # offline tests (node:test, no network)
 
 | | |
 |---|---|
-| `lib/dj.cjs` | the engine: choosing songs, the browser, library, radio, feed, solo audio |
+| `core/brain.js` | the brain: what plays and what follows it, the search, the queue, the library, the feed. **The same file runs on the desktop and inside the Android app** |
+| `core/youtube.js` | how YouTube Music and YouTube are read |
+| `public/player.js` | the whole UI, also the same on every system |
+| `lib/dj.cjs` | a computer's *hands*: the browser it drives, live video, solo audio, songs on disk |
 | `lib/shields.cjs` | the ad-blocking engine (Brave's lists and scriptlets) |
-| `public/player.js` | the whole UI |
 | `desktop/main.cjs` | the desktop app (Electron): the window, the invisible player, media keys |
+
+## One brain, one page
+
+Three programs show this player: the desktop app and the command line (this repo), and the [Android app](https://github.com/TORO404DEV/mini-dj-android), which copies `core/` and `public/` from here when it is built. So:
+
+- **A change to what plays, to a list or to a text goes in `core/` or `public/`, once.** If you are about to write the same thing in `lib/dj.cjs` or in Kotlin, it is in the wrong place.
+- `core/` is plain JavaScript: no `require` of Node's modules, no `fetch`, no `setTimeout`, no `window`. What it needs from outside comes in through its `host` (see the top of `core/brain.js`).
+- A bug goes first into `test/scenes.js` as a scene (what a person does, what must sound). It runs on the brain alone, on the desktop's hands with a false browser, and inside the Android app's JavaScript engine.
+- What the DJ says is written in Spanish and translated in `public/i18n.js`; a test fails when a text has no English.
 
 ## Good first issues
 
-- An English UI, with the language picked from the browser.
 - A LAN mode with a pairing code, so a phone can be the remote.
 - A tray / menu-bar icon with play, pause and next.
 - Import a playlist from a YouTube playlist URL.

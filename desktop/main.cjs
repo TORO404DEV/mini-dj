@@ -6,7 +6,7 @@
    In solo audio that window is HIDDEN: nothing is drawn, and the song plays on.
 
    CLOSING THE WINDOW QUITS: the music stops at once (2026-12-01: a song kept playing after its page was closed — never again).
-   Media keys (play/pause, next) work while it runs. A second launch brings the window back.
+   Media keys (play/pause, next, previous) work while it runs. A second launch brings the window back.
 
      npm run desktop                       run it from the source
      MINIDJ_SMOKE=1 <the app>              start, check, write the result to MINIDJ_SMOKE_OUT (or stdout), quit — used by CI */
@@ -65,6 +65,7 @@ else {
     const cmd = c => mdj && mdj.dj.command(c).catch(() => {});
     globalShortcut.register('MediaPlayPause', () => cmd(mdj.dj.summary().on === false ? 'start' : 'stop'));
     globalShortcut.register('MediaNextTrack', () => cmd('next'));
+    globalShortcut.register('MediaPreviousTrack', () => cmd('prev'));
     globalShortcut.register('MediaStop', () => cmd('stop'));
 
     if (SMOKE) smoke();

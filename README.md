@@ -49,7 +49,7 @@ A real desktop app: **download, install, play**. Nothing else to install — not
 | <img src="https://img.shields.io/badge/-macOS%20(Intel)-000000?logo=apple&logoColor=white" alt="macOS Intel"> | [**Mini-DJ-macOS-x64.dmg**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-macOS-x64.dmg) | Open it and drag **Mini DJ** to **Applications**. ² |
 | <img src="https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black" alt="Linux"> | [**Mini-DJ-Linux-x86_64.AppImage**](https://github.com/TORO404DEV/mini-dj/releases/latest/download/Mini-DJ-Linux-x86_64.AppImage) | Make it executable and open it. |
 
-Closing the window closes Mini DJ and the music stops. Play/pause and next work from your keyboard's media keys.
+Closing the window closes Mini DJ and the music stops. Play/pause, next and previous work from your keyboard's media keys.
 
 <sub>Mini DJ is free and not code-signed (a signing certificate costs money every year), so the first time your system asks:<br>
 ¹ Windows: «Windows protected your PC» → **More info** → **Run anyway**.<br>
@@ -71,9 +71,9 @@ node server.cjs                    # or in your browser, no npm install needed (
 
 | | |
 |---|---|
-| 📻 **Song radio** | Start a station from any song. It is built from YouTube's own «Mix» of that song, has at most 3 songs per artist, and keeps growing as you listen. |
+| 📻 **Song radio** | Whatever you play brings its own station behind it: songs like that one, for as long as you listen. It always grows from the song **you** picked, never from the last one that played, so a night that starts with Nirvana does not end in reggaeton. |
 | ✨ **For you** | An infinite feed of songs like the ones you play and like, «because you listened to…», refreshable, and no AI. |
-| 🔎 **Search** | Any song on YouTube, with its cover and length. Your own library comes first. |
+| 🔎 **Search** | Any song on YouTube, with its cover and length, as many as there are: the list goes on as you scroll. Your own library comes first. |
 | 📜 **Editable queue** | Drag to reorder, play next, remove or play now. You also see what is left of the playlist that is playing. |
 | ❤️ **Likes & 👎 dislikes** | Liked songs go to «My songs». A disliked song never comes back by itself. |
 | 🗂️ **Playlists** | Create, rename and delete playlists, and add or remove songs. Play them in order or shuffled. |
@@ -81,8 +81,8 @@ node server.cjs                    # or in your browser, no npm install needed (
 | 🎧 **Solo audio** | No video decoded: the player is hidden, YouTube drops to 144p unseen, and cached songs play through an `<audio>` element. |
 | 💾 **Offline favourites** | With [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg on your PATH, every liked song is cached once and plays from disk, so it never stalls. |
 | ⌨️ **CLI & HTTP API** | `djctl play "…"`, `djctl next` and more, for scripts, hotkeys, bots or AI agents. |
-| ⏯️ **Media keys** | Play/pause and next from your keyboard, even when the window is in the background. |
-| 🌍 **Your language** | English or Spanish, picked from your system on its own. YouTube's language, country and first vibe follow it too. |
+| ⏯️ **Media keys** | Play/pause, next and previous from your keyboard, even when the window is in the background. |
+| 🌍 **Your language** | English or Spanish, picked from your system on its own. YouTube's language and country, and the first song it ever plays, follow it too. |
 
 ## 📸 Screenshots
 
@@ -107,18 +107,21 @@ node server.cjs                    # or in your browser, no npm install needed (
 ```mermaid
 flowchart LR
     subgraph APP["🖥️ Mini DJ (one desktop app)"]
-      UI["Player window<br/>(what you see)"] -- "local API" --> S["⚡ Engine<br/>lib/dj.cjs"]
+      UI["Player window<br/>public/ (what you see)"] -- "local API" --> S["✋ Hands<br/>lib/dj.cjs"]
+      S <--> C["🧠 Brain<br/>core/ (what plays next)"]
       S -- "DevTools protocol" --> B["🎵 Player window<br/>invisible, plays YouTube"]
       SH["🛡️ Brave Shields engine<br/>lib/shields.cjs"] -- "scriptlets · CSS · network rules" --> B
     end
     B -- "plays" --> YT["▶️ YouTube"]
-    S -. "reads search, Mix & related<br/>(never touches the playing window)" .-> YT
+    S -. "reads YouTube Music & YouTube<br/>(never touches the playing window)" .-> YT
     S --- L[("💾 your library<br/>state · cache")]
 ```
 
-Mini DJ is one Electron app with two windows: the one you see, and an **invisible one that plays YouTube** (no taskbar button, never takes the focus, the mouse goes through it). The engine drives the invisible one through the DevTools protocol, the same way it drives a browser in the command-line version. In solo audio that window is hidden altogether and the song plays on.
+Mini DJ is one Electron app with two windows: the one you see, and an **invisible one that plays YouTube** (no taskbar button, never takes the focus, the mouse goes through it). The hands drive the invisible one through the DevTools protocol, the same way it drives a browser in the command-line version. In solo audio that window is hidden altogether and the song plays on.
 
-When a song ends, the next one comes from your queue, then the playlist or radio that is playing, then songs like the last one, then a search for your «vibe». Nothing of the last 60 songs repeats.
+When a song ends, the next one comes from your queue; then from the playlist you put on; and behind them there is always the station of what you picked. Nothing of the last 60 songs repeats.
+
+**One brain, one page, everywhere.** What plays, what follows it, the search, the queue and your library are decided in one place, [`core/`](core): plain JavaScript that knows nothing of browsers, Node or phones. The page you see, [`public/`](public), is also one. Each system only adds its *hands* (a player, a disk, a network): [`lib/dj.cjs`](lib/dj.cjs) on a computer, and a small Kotlin app on [Android](https://github.com/TORO404DEV/mini-dj-android), which runs these same files. Change something once and it changes everywhere; the same test scenes run on each of them.
 
 ## 🛡️ Brave Shields, without Brave
 
@@ -158,8 +161,8 @@ Toggle it with the 🎧 button or `djctl audio on`. In this mode searches never 
 node bin/djctl.cjs now                         # what is playing
 node bin/djctl.cjs play "rosalía despechá"     # that song, now
 node bin/djctl.cjs queue "bad bunny dtmf"      # after this one
-node bin/djctl.cjs vibe "90s rock en español"  # what it plays when nothing is queued
-node bin/djctl.cjs next | stop | start | like | unlike
+node bin/djctl.cjs vibe "90s rock en español"  # a radio of that style, from now on
+node bin/djctl.cjs next | prev | stop | start | like | unlike
 node bin/djctl.cjs mine shuffle                # your liked songs, shuffled
 node bin/djctl.cjs playlist play "Gym"
 node bin/djctl.cjs audio on | audio off
@@ -176,7 +179,7 @@ node bin/djctl.cjs audio on | audio off
 | `MINIDJ_BROWSER` | Path to Brave / Chrome / Edge / Chromium | found by itself |
 | `MINIDJ_BROWSER_ARGS` | Extra flags for that browser, e.g. `--mute-audio` | — |
 | `MINIDJ_YTDLP` · `MINIDJ_FFMPEG` | Paths to yt-dlp / ffmpeg (offline favourites) | on the PATH |
-| `MINIDJ_VIBE` | What plays when nothing is queued | `pop hits` (Spanish systems: `pop latino actual`) |
+| `MINIDJ_VIBE` | What plays the very first time, before you pick a song | `pop hits` (Spanish systems: `pop latino actual`) |
 | `MINIDJ_HL` · `MINIDJ_GL` | YouTube's language and country for searches | your system's (e.g. `en` · `US`) |
 | `MINIDJ_SHIELDS` | Ad blocker: `auto` (local Brave, else public sources) · `local` · `public` · `off` | `auto` |
 | `MINIDJ_KEEP_PLAYING` | `1` = keep playing with no page open | off (pauses ~2 min after the last page closes) |
@@ -195,11 +198,12 @@ Every `POST` needs the header `X-DJ: 1`. The server only answers on `127.0.0.1` 
 | `GET /api/dj/library` | History, likes, playlists, queue, what comes next |
 | `GET /api/dj/feed?page=N&fresh=1` | «For you», 20 per page |
 | `GET /api/dj/frame` | The current video frame (JPEG) |
-| `POST /api/dj` `{ cmd, q }` | `next · play · queue · vibe · stop · start · like · unlike · likes · mine · playlist · audio` |
+| `POST /api/dj` `{ cmd, q }` | `next · prev · play · queue · vibe · stop · start · like · unlike · likes · mine · playlist · audio` |
 | `POST /api/dj/play` `{ id }` · `{ pid \| mine, shuffle, from }` | Play a song, a playlist or your likes |
-| `POST /api/dj/find` `{ q }` | Search YouTube (songs only) |
+| `POST /api/dj/find` `{ q, from }` | Search YouTube (songs only): the ones after the first `from`, and whether there are `more` |
+| `POST /api/dj/seek` `{ t }` | Go to that second of the song |
 | `POST /api/dj/queue` `{ id, title }` | Add to the queue |
-| `POST /api/dj/queue/edit` `{ op, qid, to, li }` | `remove · move · top · play · clear · list_skip · list_play · list_stop` |
+| `POST /api/dj/queue/edit` `{ op, qid, to, li, id }` | `remove · move · top · play · clear · list_skip · list_play · list_stop` |
 | `POST /api/dj/like` · `/api/dj/dislike` `{ id, on }` | ♥ / 👎 |
 | `POST /api/dj/playlist` `{ op, pid, name, id }` | `create · rename · delete · add · remove` |
 | `POST /api/dj/radio` `{ id, title }` | A radio from that song |
@@ -212,15 +216,18 @@ Every `POST` needs the header `X-DJ: 1`. The server only answers on `127.0.0.1` 
 <summary><b>🗂️ Project layout</b></summary>
 
 ```
+core/brain.js       the brain: what plays and what follows it, search, queue, likes, playlists, feed (the same file on every system)
+core/youtube.js     reads YouTube Music and YouTube without an account
+public/             the player page, also the same everywhere: player.js (UI), player.css, i18n.js, kit.js, index.html
 server.cjs          HTTP server (static files + the API), zero dependencies
-lib/dj.cjs          the engine: picks songs, drives the browser, library, radio, feed, solo audio
+lib/dj.cjs          a computer's hands: drives the browser, live video, solo audio, songs on disk
 lib/shields.cjs     Brave's ad-blocking engine, in JS
 lib/shields-ubo.cjs turns uBlock Origin's scriptlets into text, in a sandboxed child process
 lib/win/            Windows: keeps the player's browser window out of the taskbar and Alt+Tab
-public/             the player page: player.js (UI), player.css, kit.js, index.html
+desktop/            the desktop app (Electron)
 bin/djctl.cjs       command line
-scripts/            release builder (app + official Node.js runtime + launcher, per platform)
-test/               offline tests (npm test)
+scripts/            release helpers
+test/               offline tests (npm test): a false YouTube and a false clock; `npm run live` reads the real one
 data/               yours, git-ignored: state, library, browser profile, cached songs
 ```
 </details>
@@ -244,7 +251,7 @@ On purpose: Mini DJ plays songs, not hour-long mixes or compilations. Anything w
 
 <details>
 <summary><b>Can I use it from my phone?</b></summary>
-Not yet. It listens on <code>127.0.0.1</code> only and answers only to <code>localhost</code>, by design: there is no login, so anyone who could reach it could control it. A LAN mode with a pairing code is a good first contribution.
+There is an <a href="https://github.com/TORO404DEV/mini-dj-android">Android app</a>: the same brain and the same page, playing on the phone itself. The one on your computer cannot be opened from another device: it listens on <code>127.0.0.1</code> only, by design, because there is no login.
 </details>
 
 <details>

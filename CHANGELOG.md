@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.3.0 — 2026-12-27
+
+**What you pick is what you keep hearing**, and one brain for every system.
+
+### Fixed
+- **The music walked away.** Put on Nirvana, come back an hour later and something from another planet was playing: each song led to the next one, and when YouTube had nothing to offer a style saved long ago came back. Now every song you pick brings its own station, which always grows from that song.
+- **The search stopped at 18 songs.** It goes on as you scroll, and finds songs it used to miss («Radio Ga Ga» was taken for a radio).
+- A song that cannot be played in your country is skipped at once, and not offered again.
+- Without internet your liked songs play from the disk instead of silence.
+
+### Added
+- The player says what comes next under the song.
+- ⏮ goes back one step and ⏭ returns to where you were, also from the keyboard's media keys and `djctl prev`.
+
+### Changed
+- **One brain, one page.** What plays, the search, the queue and the library live in `core/`, and the page in `public/`: the desktop app, the command line and the Android app run the same files.
+- `djctl vibe "…"` starts a radio of that style, instead of a style that stays behind forever.
+
 ## 2.2.0 — 2026-12-01
 
 - **Green:** the mark, the icons, the app and the website turn green.
