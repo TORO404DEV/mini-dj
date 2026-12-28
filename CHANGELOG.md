@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1 — 2026-12-27
+
+### Fixed
+- **The ad blocker could be missing** on a connection that many people share (an office, a campus, a mobile network): on its first start the app read the list of the blocker's files from an address with a quota per connection. It does not need it any more.
+
+The Android app of this version comes later: for now its download is still the previous one (1.1.0).
+
 ## 2.3.0 — 2026-12-27
 
 **What you pick is what you keep hearing**, and one brain for every system.
