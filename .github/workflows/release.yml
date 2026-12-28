@@ -1,8 +1,9 @@
 name: Release
 
 # Every v* tag: the release is created first, then each system's installer is built on a real machine, OPENED (smoke test: the
-# window, the player and Brave's shields must be there) and only then uploaded to that release — one system failing never holds
-# back the others. The Android app goes in the same tag: it carries this repository's core/ and public/, with this version number.
+# window, the player and Brave's shields must be there) and only then uploaded to that release. The Android app goes in the same tag:
+# it carries this repository's core/ and public/, with this version number. The website links to the latest release, and the new one
+# becomes it at the end, with every file in: until then, or if a system fails, the downloads stay on the previous one.
 # workflow_dispatch builds and tests without publishing.
 on:
   push:
@@ -19,7 +20,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Mini DJ ${GITHUB_REF_NAME#v}" --generate-notes
+      - run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Mini DJ ${GITHUB_REF_NAME#v}" --generate-notes --latest=false
 
   build:
     needs: create
@@ -174,3 +175,20 @@ jobs:
             sha256sum "$f" > "$f.sha256"
             gh release upload "$GITHUB_REF_NAME" "$f" "$f.sha256" --clobber -R "$GITHUB_REPOSITORY"
           done
+
+  # Every file the website offers is in: from here on it offers this release. A run repeated on an older tag does not bring it back to that one.
+  latest:
+    needs: [build, android]
+    if: always() && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FILES: Mini-DJ-Setup.exe Mini-DJ-macOS-arm64.dmg Mini-DJ-macOS-x64.dmg Mini-DJ-Linux-x86_64.AppImage Mini-DJ-Android.apk Mini-DJ-Android-source.zip
+    steps:
+      - run: |
+          have=$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          for f in $FILES; do
+            if ! grep -qxF "$f" <<< "$have"; then echo "::error::$f is not in $GITHUB_REF_NAME: the downloads stay on the previous release."; exit 1; fi
+          done
+          now=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          if [ "$(printf '%s\n' "$now" "$GITHUB_REF_NAME" | sort -V | tail -1)" = "$GITHUB_REF_NAME" ]; then gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --latest; fi

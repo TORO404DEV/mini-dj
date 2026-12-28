@@ -54,7 +54,7 @@ Closing the window closes Mini DJ and the music stops. Play/pause, next and prev
 <sub>Mini DJ is free and not code-signed (a signing certificate costs money every year), so the first time your system asks:<br>
 ¹ Windows: «Windows protected your PC» → **More info** → **Run anyway**.<br>
 ² macOS: «cannot verify the developer» → right-click Mini DJ → **Open** → **Open** (on macOS 15: System Settings → Privacy & Security → **Open Anyway**).<br>
-Every installer is built, installed and opened by GitHub Actions before it is published, and its checksum is in `SHA256SUMS.txt` on the [release page](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
+GitHub Actions builds the installers and opens the app on Windows, macOS and Linux before publishing them; each one has its checksum (`.sha256`) next to it on the [release page](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
 
 <details>
 <summary><b>Run from source instead</b></summary>

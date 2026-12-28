@@ -50,7 +50,7 @@ Al cerrar la ventana se cierra Mini DJ y la música para. Pausa, siguiente y ant
 <sub>Mini DJ es gratis y no lleva firma de código (un certificado cuesta dinero cada año), así que la primera vez tu sistema pregunta:<br>
 ¹ Windows: «Windows protegió tu PC» → **Más información** → **Ejecutar de todas formas**.<br>
 ² macOS: «no se puede verificar al desarrollador» → clic derecho en Mini DJ → **Abrir** → **Abrir** (en macOS 15: Ajustes del Sistema → Privacidad y seguridad → **Abrir igualmente**).<br>
-GitHub Actions construye, instala y abre cada instalador antes de publicarlo, y sus sumas de verificación están en `SHA256SUMS.txt` de la [página de la versión](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
+GitHub Actions construye los instaladores y abre la app en Windows, macOS y Linux antes de publicarlos; cada uno tiene al lado su suma de verificación (`.sha256`) en la [página de la versión](https://github.com/TORO404DEV/mini-dj/releases/latest).</sub>
 
 <details>
 <summary><b>O desde el código</b></summary>
