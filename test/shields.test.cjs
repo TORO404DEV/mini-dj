@@ -1,7 +1,8 @@
 /* The ad-blocking engine (lib/shields.cjs), offline: how it reads rules, which apply to YouTube, and what it does to a request. */
 'use strict';
-const test = require('node:test'), assert = require('node:assert/strict');
-const { scriptletArgs, domainsApply, compileNet, decide, extract, bundle } = require('../lib/shields.cjs')._test;
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path');
+const web = {}; require.cache[require.resolve('../lib/net.cjs')] = { loaded: true, exports: async url => (url in web ? { status: 200, text: web[url] } : { status: 403, text: '' }) };   // the whole network: what a test puts here
+const shields = require('../lib/shields.cjs'), { scriptletArgs, domainsApply, compileNet, decide, extract, bundle } = shields._test;
 
 test('scriptlet arguments are read the way uBlock reads them', () => {
   assert.deepEqual(scriptletArgs(String.raw`trusted-replace-xhr-response, /"ads.*?\}\]\,/, , /player/`), ['trusted-replace-xhr-response', '/"ads.*?\\}\\],/', '', '/player/']);
@@ -68,4 +69,20 @@ test('network: block, exception, important, redirect, third-party, badfilter', (
   assert.equal(d('https://tracker.example/t'), null, 'its domain option leaves YouTube out');
   assert.equal(d('https://gone.example/x'), null, '$badfilter removes the rule');
   assert.equal(d('https://www.youtube.com/youtubei/v1/player'), null, 'the player itself is never blocked');
+});
+
+test('without Brave on the computer it loads from plain files only: an address with a quota (GitHub\'s API) may say no', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'minidj-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const BRAVE = 'https://raw.githubusercontent.com/brave/adblock-resources/master/', UBO = 'https://raw.githubusercontent.com/gorhill/uBlock/master/src/js/';
+  Object.assign(web, {
+    [BRAVE + 'filter_lists/list_catalog.json']: JSON.stringify([{ default_enabled: true, sources: [{ url: 'https://lists.example/one.txt' }] }]),
+    [BRAVE + 'dist/resources.json']: '[]',
+    'https://lists.example/one.txt': 'www.youtube.com##+js(set, playerAds, undefined)\n||doubleclick.net^',
+    [UBO + 'resources/scriptlets.js']: "import './set-constant.js';",
+    [UBO + 'resources/set-constant.js']: "import { registerScriptlet } from './base.js';\nimport { NAME } from '../names.js';\nfunction setConstant(chain, value) { window[chain] = value; }\nregisterScriptlet(setConstant, { name: NAME, aliases: [ 'set' ] });",
+    [UBO + 'resources/base.js']: 'export const registeredScriptlets = [];\nexport const registerScriptlet = (fn, details) => { registeredScriptlets.push({ ...details, fn }); };',
+    [UBO + 'names.js']: "export const NAME = 'set-constant.js';",
+  });
+  const S = shields({ dataDir: dir, mode: 'public' }); await S.load(); const s = S.status();
+  assert.deepEqual({ on: s.on, source: s.source, scriptlets: s.scriptlets, rules: s.rules }, { on: true, source: 'public', scriptlets: 1, rules: 1 });
 });
